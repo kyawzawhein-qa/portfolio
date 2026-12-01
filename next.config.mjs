@@ -6,6 +6,7 @@ const nextConfig = {
       { protocol: "https", hostname: "avatars.githubusercontent.com" }
     ]
   }
+  // Blog upload cache headers are set by Caddy when serving /uploads/* directly (bypassing Next.js).
 };
 
 export default nextConfig;

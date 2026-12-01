@@ -11,5 +11,8 @@ test-results/
 playwright-report/
 public/uploads/*
 !public/uploads/.gitkeep
+!public/uploads/blog/
+public/uploads/blog/*
+!public/uploads/blog/.gitkeep
 /blob-report/
 /playwright/.cache/

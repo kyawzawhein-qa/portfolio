@@ -37,7 +37,17 @@ export default async function BlogIndexPage() {
           <div className="glass-card p-6 text-muted-foreground">No posts yet.</div>
         ) : (
           posts.map((post) => (
-            <article key={post.slug} className="glass-card p-6 transition hover:border-accent/30">
+            <article key={post.slug} className="glass-card overflow-hidden p-0 transition hover:border-accent/30">
+              {post.coverImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={post.coverImage}
+                  alt={post.coverImageAlt || post.title}
+                  className="h-44 w-full object-cover"
+                  loading="lazy"
+                />
+              ) : null}
+              <div className="p-6">
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <CalendarDays className="h-3.5 w-3.5" />
@@ -53,6 +63,7 @@ export default async function BlogIndexPage() {
               <Link href={`/blog/${post.slug}`} className="mt-4 inline-block text-sm font-medium text-accent hover:text-accent/80">
                 Read post →
               </Link>
+              </div>
             </article>
           ))
         )}

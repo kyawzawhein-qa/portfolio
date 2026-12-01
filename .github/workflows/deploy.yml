@@ -46,7 +46,7 @@ jobs:
             cd ${{ env.TARGET_DIR }}
             # .env ဖိုင် မရှိသေးပါက အလိုအလျောက် ဖန်တီးပေးရန်
             if [ ! -f .env ]; then cp .env.example .env; fi
-            mkdir -p public/uploads
+            mkdir -p public/uploads public/uploads/blog
 
             # Packages များသွင်းပြီး Build လုပ်ရန်
             npm install

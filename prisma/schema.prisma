@@ -163,14 +163,16 @@ model UniqueVisitor {
 }
 
 model BlogPost {
-  id          Int      @id @default(autoincrement())
-  slug        String   @unique
-  title       String
-  description String   @default("")
-  content     String
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique
+  title         String
+  description   String   @default("")
+  content       String
   /// Display date (YYYY-MM-DD), aligned with filesystem frontmatter.
-  date        String
-  draft       Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  date          String
+  draft         Boolean  @default(true)
+  coverImage    String?
+  coverImageAlt String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

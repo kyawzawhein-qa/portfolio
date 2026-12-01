@@ -1,85 +1,86 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { unlink } from "fs/promises";
+import path from "path";
+import { collectReferencesFromPosts } from "@/lib/blog-images/references";
+import { isBlogUploadPublicPath } from "@/lib/blog-images/constants";
+import { isSafeUploadRelativePath, listUploadMediaFiles } from "@/lib/media-library";
 import { prisma } from "@/lib/prisma";
 
-// GET - List all media files
+// GET - List upload media files (root uploads + blog/ subdirectory)
 export async function GET() {
   try {
-    const { promises: fs } = await import("fs");
-    const path = await import("path");
-
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    const files = await fs.readdir(uploadsDir);
-
-    const mediaFiles = files.map(file => ({
-      name: file,
-      path: `/uploads/${file}`,
-      url: `/uploads/${file}`
-    }));
-
-    return NextResponse.json({ success: true, data: mediaFiles });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: "Failed to read media files" },
-      { status: 500 }
-    );
+    const { uploads, blog } = await listUploadMediaFiles();
+    return NextResponse.json({
+      success: true,
+      data: { uploads, blog },
+      /** @deprecated Use data.uploads + data.blog */
+      legacy: [...uploads, ...blog]
+    });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to read media files" }, { status: 500 });
   }
 }
 
-// DELETE - Delete a media file
+async function isBlogImageInUse(publicUrl: string): Promise<boolean> {
+  const posts = await prisma.blogPost.findMany({
+    select: { coverImage: true, coverImageAlt: true, content: true }
+  });
+  return collectReferencesFromPosts(posts).has(publicUrl.split("?")[0].split("#")[0]);
+}
+
+// DELETE - Delete a media file under public/uploads
 export async function DELETE(request: NextRequest) {
   try {
-    const { filename } = await request.json();
+    const body = (await request.json()) as { filename?: string; relativePath?: string };
+    const relativePath = (body.relativePath ?? body.filename ?? "").trim();
 
-    if (!filename || filename.includes("..")) {
-      return NextResponse.json(
-        { success: false, error: "Invalid filename" },
-        { status: 400 }
-      );
+    if (!isSafeUploadRelativePath(relativePath)) {
+      return NextResponse.json({ success: false, error: "Invalid file path" }, { status: 400 });
     }
 
-    // Check if file is referenced in database
-    const profile = await prisma.profile.findFirst({
-      where: {
-        OR: [
-          { profileImage: `/uploads/${filename}` }
-        ]
+    const publicUrl = relativePath.startsWith("blog/")
+      ? `/uploads/${relativePath}`
+      : `/uploads/${relativePath}`;
+
+    if (isBlogUploadPublicPath(publicUrl)) {
+      if (await isBlogImageInUse(publicUrl)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "File is in use by a blog post. Remove references before deleting.",
+            inUse: true
+          },
+          { status: 409 }
+        );
       }
-    });
+    } else {
+      const rootName = path.basename(relativePath);
+      const profile = await prisma.profile.findFirst({
+        where: { OR: [{ profileImage: publicUrl }, { resumeUrl: publicUrl }] }
+      });
+      const project = await prisma.project.findFirst({ where: { imageUrl: publicUrl } });
+      const testimonial = await prisma.testimonial.findFirst({ where: { imageUrl: publicUrl } });
 
-    const project = await prisma.project.findFirst({
-      where: { imageUrl: `/uploads/${filename}` }
-    });
-
-    const testimonial = await prisma.testimonial.findFirst({
-      where: { imageUrl: `/uploads/${filename}` }
-    });
-
-    if (profile || project || testimonial) {
-      return NextResponse.json(
-        { 
-          success: false, 
-          error: "File is in use. Remove it from all places before deleting.",
-          inUse: true 
-        },
-        { status: 409 }
-      );
+      if (profile || project || testimonial) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "File is in use. Remove it from all places before deleting.",
+            inUse: true
+          },
+          { status: 409 }
+        );
+      }
     }
 
-    // Delete the file
-    const { promises: fs } = await import("fs");
-    const path = await import("path");
-
-    const filePath = path.join(process.cwd(), "public", "uploads", filename);
-    await fs.unlink(filePath);
+    const filePath = path.join(process.cwd(), "public", "uploads", ...relativePath.split("/"));
+    await unlink(filePath);
 
     revalidatePath("/admin/media");
 
     return NextResponse.json({ success: true, message: "File deleted successfully" });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: "Failed to delete file" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to delete file" }, { status: 500 });
   }
 }

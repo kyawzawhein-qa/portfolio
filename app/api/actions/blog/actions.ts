@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { isBlogSlugTaken } from "@/lib/blog";
 import { isValidBlogSlug, normalizeBlogSlug } from "@/lib/blog-slug";
+import { deletePathsIfUnreferenced, diffUnreferencedImagePaths } from "@/lib/blog-images/orphans";
 import { requireAdminAction, UnauthorizedError } from "@/lib/requireAdmin";
 
 export { UnauthorizedError };
@@ -26,7 +27,21 @@ type BlogPostInput = {
   content: string;
   date: string;
   draft: boolean;
+  coverImage?: string | null;
+  coverImageAlt?: string | null;
 };
+
+async function loadAllPostsForImageRefs() {
+  return prisma.blogPost.findMany({
+    select: { coverImage: true, coverImageAlt: true, content: true }
+  });
+}
+
+async function cleanupOrphanedImages(paths: string[]) {
+  if (paths.length === 0) return;
+  const posts = await loadAllPostsForImageRefs();
+  await deletePathsIfUnreferenced(paths, posts);
+}
 
 async function validateBlogInput(input: BlogPostInput, excludeId?: number) {
   const title = input.title.trim();
@@ -45,7 +60,19 @@ async function validateBlogInput(input: BlogPostInput, excludeId?: number) {
     throw new Error("Date must be YYYY-MM-DD.");
   }
 
-  return { title, slug, description: input.description.trim(), content: input.content, date, draft: input.draft };
+  const coverImage = input.coverImage?.trim() || null;
+  const coverImageAlt = coverImage ? input.coverImageAlt?.trim() || null : null;
+
+  return {
+    title,
+    slug,
+    description: input.description.trim(),
+    content: input.content,
+    date,
+    draft: input.draft,
+    coverImage,
+    coverImageAlt
+  };
 }
 
 export async function createBlogPost(input: BlogPostInput) {
@@ -59,7 +86,9 @@ export async function createBlogPost(input: BlogPostInput) {
       description: data.description,
       content: data.content,
       date: data.date,
-      draft: data.draft
+      draft: data.draft,
+      coverImage: data.coverImage,
+      coverImageAlt: data.coverImageAlt
     }
   });
 
@@ -81,9 +110,19 @@ export async function updateBlogPost(id: number, input: BlogPostInput) {
       description: data.description,
       content: data.content,
       date: data.date,
-      draft: data.draft
+      draft: data.draft,
+      coverImage: data.coverImage,
+      coverImageAlt: data.coverImageAlt
     }
   });
+
+  const droppedPaths = diffUnreferencedImagePaths(
+    existing.content,
+    post.content,
+    existing.coverImage,
+    post.coverImage
+  );
+  await cleanupOrphanedImages(droppedPaths);
 
   if (existing.slug !== post.slug) {
     revalidateBlogPaths(existing.slug);
@@ -98,6 +137,16 @@ export async function deleteBlogPost(id: number) {
   if (!existing) throw new Error("Post not found.");
 
   await prisma.blogPost.delete({ where: { id } });
+
+  const remaining = await loadAllPostsForImageRefs();
+  const droppedPaths = diffUnreferencedImagePaths(
+    existing.content,
+    "",
+    existing.coverImage,
+    null
+  );
+  await deletePathsIfUnreferenced(droppedPaths, remaining);
+
   revalidateBlogPaths(existing.slug);
 }
 
