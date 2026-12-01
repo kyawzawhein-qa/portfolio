@@ -57,7 +57,7 @@ Other scripts: `npm run build`, `npm run start`, `npm run lint`, `npm run test`,
 3. **Inline images:** in the Markdown editor, click **Insert image**, pick a file — the app uploads to `/api/blog/images`, optimizes with Sharp (WebP, max width 1600px), and inserts `![alt](/uploads/blog/<hash>.webp)` at the cursor.
 4. Allowed types: JPEG, PNG, WebP, GIF (first frame). Max upload 5 MB; stored files are capped near 200 KB each. SVG is rejected.
 
-**On the server (VPS):** files live at `public/uploads/blog/` inside the app directory (e.g. `/var/www/kyawzawhein.com/public/uploads/blog` or the QA path). Deploy keeps this folder; git only tracks `public/uploads/blog/.gitkeep`. Responses use long-lived `Cache-Control` headers so Cloudflare can cache by content-hashed filenames.
+**On the server (VPS):** files live at `public/uploads/blog/` inside the app directory (e.g. `/var/www/kyawzawhein.com/public/uploads/blog` or the QA path). Deploy keeps this folder; git only tracks `public/uploads/blog/.gitkeep`. On the VPS, Caddy serves `/uploads/*` directly with long-lived cache headers so Cloudflare can cache content-hashed blog filenames.
 
 **Quota:** set `BLOG_UPLOAD_QUOTA_MB` (default `500`) to cap total disk for blog images; uploads over quota fail with a clear error. Orphan files (not referenced in any post body or cover) can be listed or removed with `npm run blog:cleanup-orphans` / `blog:cleanup-orphans:apply`.
 
