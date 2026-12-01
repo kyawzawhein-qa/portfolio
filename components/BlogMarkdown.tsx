@@ -30,6 +30,15 @@ export default function BlogMarkdown({ content }: BlogMarkdownProps) {
             >
               {children}
             </a>
+          ),
+          img: ({ src, alt }) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={typeof src === "string" ? src : undefined}
+              alt={alt ?? ""}
+              className="my-4 w-full rounded-lg border border-border/60 object-cover"
+              loading="lazy"
+            />
           )
         }}
       >

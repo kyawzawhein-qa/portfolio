@@ -14,7 +14,9 @@
     "prisma:seed": "node prisma/seed.cjs",
     "prisma:ensure": "node prisma/ensure-content.cjs",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "blog:cleanup-orphans": "node scripts/cleanup-blog-orphans.cjs",
+    "blog:cleanup-orphans:apply": "node scripts/cleanup-blog-orphans.cjs --apply"
   },
   "dependencies": {
     "@prisma/client": "^5.15.0",
@@ -27,7 +29,8 @@
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "rehype-sanitize": "^6.0.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "sharp": "^0.33.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

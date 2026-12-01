@@ -12,6 +12,8 @@ export type BlogPostMeta = {
   description: string;
   date: string;
   draft?: boolean;
+  coverImage?: string | null;
+  coverImageAlt?: string | null;
   source: BlogPostSource;
   /** Present when source is database */
   id?: number;
@@ -84,6 +86,8 @@ function mapDbRowToMeta(row: {
   description: string;
   date: string;
   draft: boolean;
+  coverImage?: string | null;
+  coverImageAlt?: string | null;
 }): BlogPostMeta {
   return {
     id: row.id,
@@ -92,6 +96,8 @@ function mapDbRowToMeta(row: {
     description: row.description,
     date: row.date,
     draft: row.draft,
+    coverImage: row.coverImage ?? null,
+    coverImageAlt: row.coverImageAlt ?? null,
     source: "database"
   };
 }
@@ -122,7 +128,9 @@ export async function getPostBySlug(slug: string, options?: { includeDrafts?: bo
     if (!includeDrafts && dbPost.draft) return null;
     return {
       ...mapDbRowToMeta(dbPost),
-      content: dbPost.content
+      content: dbPost.content,
+      coverImage: dbPost.coverImage ?? null,
+      coverImageAlt: dbPost.coverImageAlt ?? null
     };
   }
 

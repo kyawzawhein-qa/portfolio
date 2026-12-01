@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BlogMarkdown from "@/components/BlogMarkdown";
 import { createBlogPost, setBlogPostDraft, updateBlogPost } from "@/app/api/actions/blog/actions";
 import { slugifyTitle } from "@/lib/blog-slug";
-import { Eye, FilePenLine, Loader2, Save, Send } from "lucide-react";
+import { BlogCoverImageField } from "@/components/admin/blog/BlogCoverImageField";
+import { uploadBlogImageFile } from "@/lib/blog-images/client-upload";
+import { Eye, FilePenLine, ImagePlus, Loader2, Save, Send } from "lucide-react";
 
 export type BlogEditorInitial = {
   id?: number;
@@ -16,6 +18,8 @@ export type BlogEditorInitial = {
   content: string;
   date: string;
   draft: boolean;
+  coverImage?: string | null;
+  coverImageAlt?: string | null;
 };
 
 type BlogEditorProps = {
@@ -32,9 +36,14 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
   const [content, setContent] = useState(initial.content);
   const [date, setDate] = useState(initial.date);
   const [draft, setDraft] = useState(initial.draft);
+  const [coverImage, setCoverImage] = useState<string | null>(initial.coverImage ?? null);
+  const [coverImageAlt, setCoverImageAlt] = useState(initial.coverImageAlt ?? "");
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState(true);
   const [isPending, startTransition] = useTransition();
+  const [inlineUploading, setInlineUploading] = useState(false);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+  const inlineInputRef = useRef<HTMLInputElement>(null);
 
   const suggestedSlug = useMemo(() => slugifyTitle(title), [title]);
 
@@ -55,7 +64,9 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
           description,
           content,
           date,
-          draft: saveAsDraft
+          draft: saveAsDraft,
+          coverImage,
+          coverImageAlt: coverImage ? coverImageAlt : null
         };
         const result =
           mode === "create"
@@ -71,6 +82,39 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
         setError(err instanceof Error ? err.message : "Failed to save post.");
       }
     });
+  }
+
+  function insertAtCursor(snippet: string) {
+    const el = contentRef.current;
+    if (!el) {
+      setContent((value) => `${value}${snippet}`);
+      return;
+    }
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const next = `${content.slice(0, start)}${snippet}${content.slice(end)}`;
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const caret = start + snippet.length;
+      el.setSelectionRange(caret, caret);
+    });
+  }
+
+  async function handleInlineImage(file: File | null) {
+    if (!file) return;
+    setError(null);
+    setInlineUploading(true);
+    try {
+      const result = await uploadBlogImageFile(file);
+      const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+      const alt = baseName || "Image";
+      insertAtCursor(`\n![${alt}](${result.url})\n`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setInlineUploading(false);
+    }
   }
 
   function togglePublish() {
@@ -146,6 +190,12 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
             {draft ? "Draft" : "Published"}
           </span>
         </div>
+        <BlogCoverImageField
+          coverImage={coverImage}
+          coverImageAlt={coverImageAlt}
+          onCoverImageChange={setCoverImage}
+          onCoverImageAltChange={setCoverImageAlt}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -199,16 +249,40 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
       </div>
 
       <div className={`grid gap-4 ${preview ? "lg:grid-cols-2" : ""}`}>
-        <label className="block space-y-1 text-sm">
-          <span className="text-slate-400">Markdown body</span>
+        <div className="block space-y-1 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-slate-400">Markdown body</span>
+            <div className="flex items-center gap-2">
+              <input
+                ref={inlineInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={(e) => {
+                  void handleInlineImage(e.target.files?.[0] ?? null);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={inlineUploading || isPending}
+                onClick={() => inlineInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-cyan-500/40 disabled:opacity-50"
+              >
+                {inlineUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
+                Insert image
+              </button>
+            </div>
+          </div>
           <textarea
+            ref={contentRef}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={preview ? 24 : 28}
             className="min-h-[320px] w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100"
             placeholder="Write in Markdown…"
           />
-        </label>
+        </div>
         {preview ? (
           <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-4">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Live preview</p>
