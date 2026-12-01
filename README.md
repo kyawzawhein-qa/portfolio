@@ -13,7 +13,7 @@ Maintained by [Kyaw Zaw Hein](https://github.com/kyawzawhein-qa) (`kyawzawhein-q
 | [`/feed.xml`](https://kyawzawhein.com/feed.xml) | Blog RSS feed |
 | [`/login`](https://kyawzawhein.com/login) | NextAuth credentials sign-in |
 | [`/admin`](https://kyawzawhein.com/admin) | Session-protected dashboard with `requireAdmin()` on mutations: profile (image/resume upload), projects, experience, education, skills, metrics, market signals, delivery map, testimonials, certifications, contact inbox |
-| [`/admin/blog`](https://kyawzawhein.com/admin/blog) | Blog CMS — create/edit Markdown posts with preview, slug validation, draft/publish |
+| [`/admin/blog`](https://kyawzawhein.com/admin/blog) | Blog CMS — Markdown with preview, optional cover image, inline image upload, slug validation, draft/publish |
 
 **SEO:** Open Graph metadata, robots, sitemap, Person JSON-LD, RSS alternate link.
 
@@ -29,7 +29,7 @@ Maintained by [Kyaw Zaw Hein](https://github.com/kyawzawhein-qa) (`kyawzawhein-q
 ![SQLite](https://img.shields.io/badge/SQLite-file%3Adev.db-003B57?logo=sqlite)
 ![NextAuth.js](https://img.shields.io/badge/NextAuth.js-4-000000)
 
-Runtime dependencies also include `bcryptjs`, `lucide-react`, `gray-matter`, and `rehype-sanitize` for blog rendering.
+Runtime dependencies also include `bcryptjs`, `lucide-react`, `gray-matter`, `rehype-sanitize`, and `sharp` (blog image processing).
 
 ## Quick start
 
@@ -48,7 +48,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Sign in at `/login` to reach `/admin`.
 
-Other scripts: `npm run build`, `npm run start`, `npm run lint`, `npm run test`, `npm run typecheck`.
+Other scripts: `npm run build`, `npm run start`, `npm run lint`, `npm run test`, `npm run typecheck`, `npm run blog:cleanup-orphans` (dry run), `npm run blog:cleanup-orphans:apply`.
+
+### Blog images (admin)
+
+1. Sign in and open **Admin → Blog** → create or edit a post.
+2. **Cover image:** use **Upload** / **Replace** / **Remove**, set alt text, then save the post.
+3. **Inline images:** in the Markdown editor, click **Insert image**, pick a file — the app uploads to `/api/blog/images`, optimizes with Sharp (WebP, max width 1600px), and inserts `![alt](/uploads/blog/<hash>.webp)` at the cursor.
+4. Allowed types: JPEG, PNG, WebP, GIF (first frame). Max upload 5 MB; stored files are capped near 200 KB each. SVG is rejected.
+
+**On the server (VPS):** files live at `public/uploads/blog/` inside the app directory (e.g. `/var/www/kyawzawhein.com/public/uploads/blog` or the QA path). Deploy keeps this folder; git only tracks `public/uploads/blog/.gitkeep`. Responses use long-lived `Cache-Control` headers so Cloudflare can cache by content-hashed filenames.
+
+**Quota:** set `BLOG_UPLOAD_QUOTA_MB` (default `500`) to cap total disk for blog images; uploads over quota fail with a clear error. Orphan files (not referenced in any post body or cover) can be listed or removed with `npm run blog:cleanup-orphans` / `blog:cleanup-orphans:apply`.
 
 ### Environment variables
 
@@ -61,7 +72,8 @@ Other scripts: `npm run build`, `npm run start`, `npm run lint`, `npm run test`,
 | `ADMIN_PASSWORD` | Plain password when hash is unset |
 | `ADMIN_PASSWORD_HASH` | Optional bcrypt hash |
 | `VISITOR_HASH_SALT` | Salt for visitor IP hashing (required in production) |
-| `NEXT_PUBLIC_SITE_URL` | Canonical/RSS base URL |
+| `NEXT_PUBLIC_SITE_URL` | Canonical/RSS base URL (also used for absolute `og:image` / Twitter card URLs) |
+| `BLOG_UPLOAD_QUOTA_MB` | Optional cap on total megabytes under `public/uploads/blog` (default `500`) |
 
 **Before any public deploy:** set strong, unique secrets. Never commit `.env`.
 

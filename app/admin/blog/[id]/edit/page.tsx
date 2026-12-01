@@ -33,7 +33,9 @@ export default async function AdminBlogEditPage({ params }: PageProps) {
             description: post.description,
             content: post.content,
             date: post.date,
-            draft: Boolean(post.draft)
+            draft: Boolean(post.draft),
+            coverImage: post.coverImage ?? null,
+            coverImageAlt: post.coverImageAlt ?? null
           }}
         />
       </div>
