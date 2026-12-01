@@ -5,15 +5,8 @@ const nextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" }
     ]
-  },
-  async headers() {
-    return [
-      {
-        source: "/uploads/blog/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
-      }
-    ];
   }
+  // Blog upload cache headers are set by Caddy when serving /uploads/* directly (bypassing Next.js).
 };
 
 export default nextConfig;
