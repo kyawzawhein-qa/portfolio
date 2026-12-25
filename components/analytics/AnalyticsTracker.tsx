@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { isDoNotTrackEnabled } from "@/lib/analytics/privacy";
+import { clientRequestsNoAnalytics } from "@/lib/analytics/privacy";
 import { isLikelyBot } from "@/lib/bot-detect";
 
 const SESSION_KEY = "kzh_analytics_session";
@@ -40,7 +40,7 @@ export default function AnalyticsTracker() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (isDoNotTrackEnabled()) return;
+    if (clientRequestsNoAnalytics()) return;
     if (isLikelyBot(navigator.userAgent)) return;
     if (pathname.startsWith("/admin") || pathname.startsWith("/login")) return;
 
@@ -56,6 +56,7 @@ export default function AnalyticsTracker() {
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
       body: JSON.stringify({
+        event: "pageview",
         path: pathname,
         sessionKey,
         pageUrl: window.location.href,
@@ -77,6 +78,7 @@ export default function AnalyticsTracker() {
       if (!viewId) return;
       const durationMs = Date.now() - startedAtRef.current;
       sendBeaconJson("/api/analytics/beacon", {
+        event: "page_duration",
         viewId,
         sessionKey: getOrCreateSessionKey(),
         durationMs,

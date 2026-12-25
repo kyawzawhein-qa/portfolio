@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { hashVisitorIp } from "@/lib/visitors";
 
 /** UTC calendar day YYYY-MM-DD */
 export function utcDayString(date: Date = new Date()): string {
@@ -6,10 +7,11 @@ export function utcDayString(date: Date = new Date()): string {
 }
 
 /**
- * Privacy-safe visitor id: rotates daily (salt + date + IP), never stores raw IP.
+ * Privacy-safe visitor id: same SHA-256 shape as {@link hashVisitorIp}, with a daily salt suffix.
+ * Never store raw IP — only this hash in analytics tables.
  */
 export function dailyVisitorHash(ip: string, salt: string, day: string = utcDayString()): string {
-  return createHash("sha256").update(`${day}:${ip}:${salt}`, "utf8").digest("hex");
+  return hashVisitorIp(ip, `${salt}:${day}`);
 }
 
 export function hashSessionKey(sessionKey: string, salt: string): string {

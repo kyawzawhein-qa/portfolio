@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isBlogSlugTaken } from "@/lib/blog";
 import { isValidBlogSlug, normalizeBlogSlug } from "@/lib/blog-slug";
 import { deletePathsIfUnreferenced, diffUnreferencedImagePaths } from "@/lib/blog-images/orphans";
-import { requireAdminMutation, UnauthorizedError } from "@/lib/requireAdmin";
+import { requireAdminAction, UnauthorizedError } from "@/lib/requireAdmin";
 
 export { UnauthorizedError };
 
@@ -76,7 +76,7 @@ async function validateBlogInput(input: BlogPostInput, excludeId?: number) {
 }
 
 export async function createBlogPost(input: BlogPostInput) {
-  await requireAdminMutation();
+  await requireAdminAction();
   const data = await validateBlogInput(input);
 
   const post = await prisma.blogPost.create({
@@ -97,7 +97,7 @@ export async function createBlogPost(input: BlogPostInput) {
 }
 
 export async function updateBlogPost(id: number, input: BlogPostInput) {
-  await requireAdminMutation();
+  await requireAdminAction();
   const existing = await prisma.blogPost.findUnique({ where: { id } });
   if (!existing) throw new Error("Post not found.");
 
@@ -132,7 +132,7 @@ export async function updateBlogPost(id: number, input: BlogPostInput) {
 }
 
 export async function deleteBlogPost(id: number) {
-  await requireAdminMutation();
+  await requireAdminAction();
   const existing = await prisma.blogPost.findUnique({ where: { id } });
   if (!existing) throw new Error("Post not found.");
 
@@ -151,7 +151,7 @@ export async function deleteBlogPost(id: number) {
 }
 
 export async function setBlogPostDraft(id: number, draft: boolean) {
-  await requireAdminMutation();
+  await requireAdminAction();
   const post = await prisma.blogPost.update({
     where: { id },
     data: { draft }

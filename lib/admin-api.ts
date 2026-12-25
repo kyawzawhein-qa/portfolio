@@ -10,6 +10,11 @@ export async function requireAdminApi() {
   return { session, error: null as null };
 }
 
+/** Role-checked read guard for `/api/admin/analytics/*` (GET-only, no mutations). */
+export async function requireAdminAnalyticsApi() {
+  return requireAdminApi();
+}
+
 /** Reject non-GET methods on read-only admin analytics APIs (no IDOR surface). */
 export function adminAnalyticsGetOnly(method: string): NextResponse | null {
   if (method !== "GET") {

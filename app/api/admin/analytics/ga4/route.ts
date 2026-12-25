@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminAnalyticsGetOnly, requireAdminApi } from "@/lib/admin-api";
+import { adminAnalyticsGetOnly, requireAdminAnalyticsApi } from "@/lib/admin-api";
 import { fetchGa4Demographics, readGa4AdminConfig } from "@/lib/analytics/ga4";
 import { parseDateRange } from "@/lib/analytics/aggregate";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const blocked = adminAnalyticsGetOnly(request.method);
   if (blocked) return blocked;
-  const { error } = await requireAdminApi();
+  const { error } = await requireAdminAnalyticsApi();
   if (error) return error;
 
   if (!readGa4AdminConfig()) {

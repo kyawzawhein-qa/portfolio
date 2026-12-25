@@ -50,6 +50,7 @@ test.describe("Analytics", () => {
     const base = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3100";
     const res = await request.post(`${base}/api/analytics/collect`, {
       data: {
+        event: "pageview",
         path: "/<script>alert(1)</script>",
         sessionKey: "validsession1",
         referrer: "javascript:alert(1)"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { clientRequestsNoAnalytics } from "@/lib/analytics/privacy";
 
 const CONSENT_KEY = "kzh_ga_consent";
 
@@ -10,6 +11,7 @@ type ConsentBannerProps = {
 };
 
 function loadGtag(measurementId: string) {
+  if (clientRequestsNoAnalytics()) return;
   if (document.getElementById("ga4-script")) return;
   const script = document.createElement("script");
   script.id = "ga4-script";
@@ -29,6 +31,7 @@ export default function ConsentBanner({ measurementId }: ConsentBannerProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (clientRequestsNoAnalytics()) return;
     try {
       const stored = localStorage.getItem(CONSENT_KEY);
       if (stored === "granted") {
@@ -42,6 +45,10 @@ export default function ConsentBanner({ measurementId }: ConsentBannerProps) {
   }, [measurementId]);
 
   const accept = () => {
+    if (clientRequestsNoAnalytics()) {
+      setVisible(false);
+      return;
+    }
     try {
       localStorage.setItem(CONSENT_KEY, "granted");
     } catch {

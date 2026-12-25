@@ -7,6 +7,7 @@ const SQLI = "1' OR '1'='1";
 describe("parseCollectBody", () => {
   it("rejects unknown fields", () => {
     const r = parseCollectBody({
+      event: "pageview",
       path: "/",
       sessionKey: "abcd1234-abcd",
       evil: true
@@ -17,6 +18,7 @@ describe("parseCollectBody", () => {
 
   it("rejects XSS in path", () => {
     const r = parseCollectBody({
+      event: "pageview",
       path: `/${XSS}`,
       sessionKey: "abcd1234-abcd"
     });
@@ -25,6 +27,7 @@ describe("parseCollectBody", () => {
 
   it("rejects SQLi in session key", () => {
     const r = parseCollectBody({
+      event: "pageview",
       path: "/blog",
       sessionKey: SQLI
     });
@@ -33,6 +36,7 @@ describe("parseCollectBody", () => {
 
   it("rejects malicious referrer", () => {
     const r = parseCollectBody({
+      event: "pageview",
       path: "/",
       sessionKey: "abcd1234-abcd",
       referrer: `javascript:${XSS}`
@@ -42,6 +46,7 @@ describe("parseCollectBody", () => {
 
   it("accepts safe payload", () => {
     const r = parseCollectBody({
+      event: "pageview",
       path: "/blog/hello",
       sessionKey: "sess-1234-abcd",
       pageUrl: "https://example.com/blog?utm_source=twitter",
@@ -55,12 +60,23 @@ describe("parseCollectBody", () => {
 
 describe("parseBeaconBody", () => {
   it("rejects unknown fields", () => {
-    const r = parseBeaconBody({ viewId: 1, sessionKey: "abcd1234-abcd", durationMs: 100, drop: 1 });
+    const r = parseBeaconBody({
+      event: "page_duration",
+      viewId: 1,
+      sessionKey: "abcd1234-abcd",
+      durationMs: 100,
+      drop: 1
+    });
     expect(r.ok).toBe(false);
   });
 
   it("rejects invalid viewId", () => {
-    const r = parseBeaconBody({ viewId: -1, sessionKey: "abcd1234-abcd", durationMs: 100 });
+    const r = parseBeaconBody({
+      event: "page_duration",
+      viewId: -1,
+      sessionKey: "abcd1234-abcd",
+      durationMs: 100
+    });
     expect(r.ok).toBe(false);
   });
 });

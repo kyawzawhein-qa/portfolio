@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { isLikelyBot } from "@/lib/bot-detect";
-import { getClientIpFromHeaders } from "@/lib/client-ip";
+import { getAnalyticsClientIp } from "@/lib/analytics/request-ip";
 import { prisma } from "@/lib/prisma";
 import { dailyVisitorHash, hashSessionKey, utcDayString } from "@/lib/analytics/hash";
 import { geoFromHeaders } from "@/lib/analytics/geo";
@@ -39,10 +39,7 @@ export async function recordPageview(headers: Headers, payload: ValidatedCollect
     return { ok: false, reason: "missing_salt" };
   }
 
-  const ip =
-    getClientIpFromHeaders(headers) ??
-    headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ??
-    "";
+  const ip = getAnalyticsClientIp(headers) ?? "";
   if (!ip) {
     return { ok: false, reason: "missing_ip" };
   }
