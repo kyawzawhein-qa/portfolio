@@ -31,6 +31,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npm audit --omit=dev
-        continue-on-error: true
+      - run: npm audit --omit=dev || true
+      - run: npx playwright install chromium --with-deps
       - run: npm run test:e2e
