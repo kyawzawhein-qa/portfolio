@@ -30,7 +30,12 @@ jobs:
         run: npm run typecheck
 
       - name: Unit tests
-        run: npm test
+        env:
+          DATABASE_URL: "file:./ci-unit.db"
+          VISITOR_HASH_SALT: "ci-visitor-salt"
+        run: |
+          npx prisma db push
+          npm test
 
       - name: Install Playwright browser
         run: npx playwright install chromium --with-deps
