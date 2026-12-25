@@ -7,5 +7,5 @@ export async function register() {
   if (issues.length === 0) return;
 
   const summary = issues.map((i) => i.message).join(" ");
-  console.error(`[auth] Admin authentication disabled in production: ${summary}`);
+  throw new Error(`[auth] Refusing to start in production with invalid auth configuration: ${summary}`);
 }

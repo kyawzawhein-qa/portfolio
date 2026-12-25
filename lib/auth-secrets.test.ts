@@ -4,13 +4,23 @@ import {
   isAdminAuthEnabled,
   isPlaceholderAdminPassword,
   isPlaceholderAdminPasswordHash,
-  isPlaceholderNextAuthSecret
+  isPlaceholderNextAuthSecret,
+  resolveAuthSigningSecret
 } from "@/lib/auth-secrets";
 
 const VALID_SECRET = "abcdefghijklmnopqrstuvwxyz012345";
 const VALID_BCRYPT = "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave";
 
 describe("auth-secrets placeholders", () => {
+  it("does not return placeholder secrets for JWT signing", () => {
+    expect(
+      resolveAuthSigningSecret({
+        NODE_ENV: "development",
+        NEXTAUTH_SECRET: "generate-a-long-random-string"
+      })
+    ).toBeUndefined();
+  });
+
   it("flags known weak NEXTAUTH_SECRET values", () => {
     expect(isPlaceholderNextAuthSecret("")).toBe(true);
     expect(isPlaceholderNextAuthSecret("generate-a-long-random-string")).toBe(true);

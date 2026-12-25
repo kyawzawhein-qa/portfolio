@@ -141,3 +141,19 @@ export function getNextAuthSecretOrThrow(env: NodeJS.ProcessEnv = process.env): 
   }
   return secret;
 }
+
+/**
+ * Secret used for NextAuth JWT sign/verify. Never returns a weak/placeholder value.
+ * Production: throws so the process cannot boot with a forgeable secret.
+ * Non-production: undefined so no session JWT validates until configured.
+ */
+export function resolveAuthSigningSecret(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  try {
+    return getNextAuthSecretOrThrow(env);
+  } catch (err) {
+    if (env.NODE_ENV === "production") {
+      throw err;
+    }
+    return undefined;
+  }
+}

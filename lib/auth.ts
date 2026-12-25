@@ -3,7 +3,8 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import {
   assertAdminAuthConfigured,
   getNextAuthSecretOrThrow,
-  isAdminAuthEnabled
+  isAdminAuthEnabled,
+  resolveAuthSigningSecret
 } from "@/lib/auth-secrets";
 import { verifyAdminPassword } from "@/lib/auth-credentials";
 import {
@@ -39,13 +40,7 @@ function clientIpFromAuthorizeRequest(
 }
 
 export const authOptions: NextAuthOptions = {
-  secret: (() => {
-    try {
-      return getNextAuthSecretOrThrow();
-    } catch {
-      return process.env.NEXTAUTH_SECRET;
-    }
-  })(),
+  secret: resolveAuthSigningSecret(),
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   providers: [
