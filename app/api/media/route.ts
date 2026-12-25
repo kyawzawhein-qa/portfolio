@@ -6,10 +6,12 @@ import { collectReferencesFromPosts } from "@/lib/blog-images/references";
 import { isBlogUploadPublicPath } from "@/lib/blog-images/constants";
 import { isSafeUploadRelativePath, listUploadMediaFiles } from "@/lib/media-library";
 import { prisma } from "@/lib/prisma";
+import { httpStatusForAdminError, requireAdminApi } from "@/lib/requireAdmin";
 
 // GET - List upload media files (root uploads + blog/ subdirectory)
 export async function GET() {
   try {
+    await requireAdminApi();
     const { uploads, blog } = await listUploadMediaFiles();
     return NextResponse.json({
       success: true,
@@ -17,7 +19,11 @@ export async function GET() {
       /** @deprecated Use data.uploads + data.blog */
       legacy: [...uploads, ...blog]
     });
-  } catch {
+  } catch (err) {
+    const status = httpStatusForAdminError(err);
+    if (status === 401 || status === 403) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status });
+    }
     return NextResponse.json({ success: false, error: "Failed to read media files" }, { status: 500 });
   }
 }
@@ -32,6 +38,7 @@ async function isBlogImageInUse(publicUrl: string): Promise<boolean> {
 // DELETE - Delete a media file under public/uploads
 export async function DELETE(request: NextRequest) {
   try {
+    await requireAdminApi();
     const body = (await request.json()) as { filename?: string; relativePath?: string };
     const relativePath = (body.relativePath ?? body.filename ?? "").trim();
 
@@ -80,7 +87,11 @@ export async function DELETE(request: NextRequest) {
     revalidatePath("/admin/media");
 
     return NextResponse.json({ success: true, message: "File deleted successfully" });
-  } catch {
+  } catch (err) {
+    const status = httpStatusForAdminError(err);
+    if (status === 401 || status === 403) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status });
+    }
     return NextResponse.json({ success: false, error: "Failed to delete file" }, { status: 500 });
   }
 }

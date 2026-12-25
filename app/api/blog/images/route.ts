@@ -6,6 +6,7 @@ import { deleteBlogImageFile } from "@/lib/blog-images/storage";
 import { uploadBlogImageFromBuffer } from "@/lib/blog-images/upload";
 import { prisma } from "@/lib/prisma";
 import { collectReferencesFromPosts } from "@/lib/blog-images/references";
+import { httpStatusForAdminError } from "@/lib/requireAdmin";
 
 export const runtime = "nodejs";
 
@@ -27,9 +28,12 @@ export async function POST(request: Request) {
     const result = await uploadBlogImageFromBuffer(buffer, file.size);
     return NextResponse.json(result);
   } catch (err) {
+    const authStatus = httpStatusForAdminError(err);
+    if (authStatus === 401 || authStatus === 403) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: authStatus });
+    }
     const message = err instanceof Error ? err.message : "Upload failed.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
 
@@ -58,8 +62,11 @@ export async function DELETE(request: Request) {
     }
     return NextResponse.json({ ok: true, path: normalized });
   } catch (err) {
+    const authStatus = httpStatusForAdminError(err);
+    if (authStatus === 401 || authStatus === 403) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: authStatus });
+    }
     const message = err instanceof Error ? err.message : "Delete failed.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
