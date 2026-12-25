@@ -1,5 +1,8 @@
+import { buildNextSecurityHeaderRoutes } from "./lib/security/next-headers.mjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  headers: buildNextSecurityHeaderRoutes(),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

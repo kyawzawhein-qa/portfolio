@@ -176,3 +176,48 @@ model BlogPost {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+/// One emoji reaction per visitor per post (keyed by slug for DB + filesystem posts).
+model BlogReaction {
+  id        Int      @id @default(autoincrement())
+  postSlug  String
+  emoji     String
+  visitorId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([postSlug, visitorId])
+  @@index([postSlug])
+}
+
+model BlogComment {
+  id         Int      @id @default(autoincrement())
+  publicId   String   @unique @default(uuid())
+  postSlug   String
+  authorName String
+  body       String
+  approved   Boolean  @default(false)
+  visitorId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([postSlug, approved])
+  @@index([approved, createdAt])
+}
+
+model EngagementRateBucket {
+  bucketKey   String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([bucketKey, windowStart])
+}
+
+model TurnstileTokenUse {
+  tokenHash String   @id
+  usedAt    DateTime @default(now())
+}
+
+model BlogCommentFingerprint {
+  fingerprint String   @id
+  createdAt   DateTime @default(now())
+}

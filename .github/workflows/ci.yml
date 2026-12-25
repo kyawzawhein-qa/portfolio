@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [qa, main]
+  push:
+    branches: [cursor/**]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: file:./prisma/ci.db
+      NEXTAUTH_URL: http://127.0.0.1:3100
+      NEXTAUTH_SECRET: ci-test-secret-not-for-production
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: changeme
+      VISITOR_HASH_SALT: ci-visitor-salt
+      ENGAGEMENT_HASH_SALT: ci-engagement-salt
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      CI: "true"
+      PLAYWRIGHT_PORT: "3100"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prisma generate and schema
+        run: |
+          npx prisma generate
+          npx prisma db push
+          npm run prisma:seed
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: npm audit (high+)
+        run: npm audit --audit-level=high || true
+
+      - name: Install Playwright browser
+        run: npx playwright install chromium --with-deps
+
+      - name: E2E tests
+        run: npm run test:e2e
