@@ -29,9 +29,27 @@ function allowTestTurnstileKeys(): boolean {
   );
 }
 
+function isProductionRuntime(): boolean {
+  return (
+    process.env.NODE_ENV === "production" &&
+    process.env.CI !== "true" &&
+    process.env.VITEST !== "true"
+  );
+}
+
+export function isTurnstileTestSecret(secret: string): boolean {
+  return secret === TURNSTILE_TEST_SECRET_KEY;
+}
+
+/** Never use Cloudflare's public test secret in production (fail closed). */
 export function resolveTurnstileSecret(): string | null {
   const configured = getTurnstileSecretKey();
-  if (configured) return configured;
+  if (configured) {
+    if (isTurnstileTestSecret(configured) && isProductionRuntime()) {
+      return null;
+    }
+    return configured;
+  }
   if (allowTestTurnstileKeys()) return TURNSTILE_TEST_SECRET_KEY;
   return null;
 }
@@ -88,7 +106,7 @@ export async function verifyTurnstileToken(
   const data = (await res.json()) as SiteverifyResponse;
   if (data.success !== true) return false;
 
-  const usingTestSecret = secret === TURNSTILE_TEST_SECRET_KEY;
+  const usingTestSecret = isTurnstileTestSecret(secret) && allowTestTurnstileKeys();
   const allowedHosts = expectedHostnames();
   if (!usingTestSecret && allowedHosts.length > 0 && data.hostname) {
     const host = data.hostname.toLowerCase();

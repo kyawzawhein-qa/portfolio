@@ -23,10 +23,26 @@ export async function checkPersistedRateLimit(
     });
 
     if (!existing) {
-      await tx.engagementRateBucket.create({
-        data: { bucketKey, windowStart, count: 1 }
-      });
-      return 1;
+      try {
+        await tx.engagementRateBucket.create({
+          data: { bucketKey, windowStart, count: 1 }
+        });
+        return 1;
+      } catch (error: unknown) {
+        const code =
+          typeof error === "object" && error && "code" in error ? (error as { code: string }).code : "";
+        if (code !== "P2002") throw error;
+        const raced = await tx.engagementRateBucket.findUnique({
+          where: { bucketKey_windowStart: { bucketKey, windowStart } }
+        });
+        if (!raced) throw error;
+        if (raced.count >= config.max) return raced.count + 1;
+        const updated = await tx.engagementRateBucket.update({
+          where: { bucketKey_windowStart: { bucketKey, windowStart } },
+          data: { count: { increment: 1 } }
+        });
+        return updated.count;
+      }
     }
 
     if (existing.count >= config.max) {

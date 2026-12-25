@@ -24,6 +24,14 @@ describe("resolveTurnstileSecret", () => {
     delete process.env.TURNSTILE_SECRET_KEY;
     expect(resolveTurnstileSecret()).toBeNull();
   });
+
+  it("rejects the public test secret in production", () => {
+    process.env.NODE_ENV = "production";
+    delete process.env.CI;
+    delete process.env.VITEST;
+    process.env.TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA";
+    expect(resolveTurnstileSecret()).toBeNull();
+  });
 });
 
 describe("verifyTurnstileToken", () => {
