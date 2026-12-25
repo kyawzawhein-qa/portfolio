@@ -176,3 +176,65 @@ model BlogPost {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+/// First-party pageview events (raw rows rolled up / purged after retention).
+model AnalyticsPageview {
+  id           Int      @id @default(autoincrement())
+  occurredAt   DateTime @default(now())
+  /// UTC date bucket YYYY-MM-DD for rollups.
+  day          String
+  visitorHash  String
+  sessionKey   String
+  path         String
+  postSlug     String?
+  referrer     String?
+  utmSource    String?
+  utmMedium    String?
+  utmCampaign  String?
+  utmTerm      String?
+  utmContent   String?
+  country      String?
+  region       String?
+  city         String?
+  deviceType   String?
+  osName       String?
+  browserName  String?
+  language     String?
+  durationMs   Int?
+  isLanding    Boolean  @default(false)
+  isExit       Boolean  @default(false)
+
+  @@index([day, occurredAt])
+  @@index([day, path])
+  @@index([day, postSlug])
+  @@index([day, visitorHash])
+  @@index([occurredAt])
+}
+
+/// Daily aggregates kept after raw pageview purge.
+model AnalyticsDailyRollup {
+  id         Int      @id @default(autoincrement())
+  day        String
+  dimension  String
+  value      String
+  pageviews  Int      @default(0)
+  visitors   Int      @default(0)
+
+  @@unique([day, dimension, value])
+  @@index([day])
+}
+
+model AnalyticsGscCache {
+  id        Int      @id @default(autoincrement())
+  cacheKey  String   @unique
+  payload   String
+  fetchedAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+/// Persisted analytics ingest rate limits (survives restarts; shared if multiple workers use one DB).
+model AnalyticsRateLimit {
+  bucketKey String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+}
