@@ -9,6 +9,7 @@ function isPlausibleIp(value: string): boolean {
 /**
  * Client IP for analytics rate limits and visitor hashing.
  * Prefer Cloudflare {@code cf-connecting-ip}; do not use {@code lib/client-ip.ts} (hardened in PR C).
+ * The Node listener must only be reachable via Caddy/Cloudflare so these headers cannot be forged.
  */
 export function getAnalyticsClientIp(headers: Headers): string | null {
   const cf = headers.get("cf-connecting-ip")?.trim();
