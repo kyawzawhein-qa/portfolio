@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BlogEngagement from "@/components/blog/BlogEngagement";
 import BlogMarkdown from "@/components/BlogMarkdown";
 import { getPostBySlug, getSiteUrl } from "@/lib/blog";
 
@@ -69,6 +70,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <div className="glass-card p-8">
         <BlogMarkdown content={post.content} />
       </div>
+      <BlogEngagement postSlug={post.slug} title={post.title} />
     </article>
   );
 }
