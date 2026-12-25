@@ -15,9 +15,24 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npm run build && npx next start -p ${port}`,
+    command: `npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000
+    timeout: 180_000,
+    env: {
+      ...process.env,
+      DATABASE_URL: process.env.DATABASE_URL || "file:./e2e.db",
+      NEXTAUTH_URL: baseURL,
+      NEXTAUTH_SECRET:
+        process.env.NEXTAUTH_SECRET || "e2e-nextauth-secret-at-least-32-characters-long",
+      ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@example.com",
+      ADMIN_PASSWORD: "",
+      ADMIN_PASSWORD_HASH:
+        process.env.ADMIN_PASSWORD_HASH ||
+        "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave",
+      VISITOR_HASH_SALT:
+        process.env.VISITOR_HASH_SALT || "e2e-visitor-salt-at-least-32-characters-long-value",
+      NEXT_PUBLIC_SITE_URL: baseURL
+    }
   }
 });

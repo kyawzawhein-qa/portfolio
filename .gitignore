@@ -16,3 +16,8 @@ public/uploads/blog/*
 !public/uploads/blog/.gitkeep
 /blob-report/
 /playwright/.cache/
+
+prisma/ci.db
+prisma/e2e.db
+prisma/e2e.db-journal
+prisma/ci.db-journal

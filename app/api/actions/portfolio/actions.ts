@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminAction as requireAdmin } from "@/lib/requireAdmin";
 import { stringifyHeroTags, stringifyTechList } from "@/lib/parse";
 
 async function getProfileId() {
