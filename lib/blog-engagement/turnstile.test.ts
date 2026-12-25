@@ -18,7 +18,7 @@ describe("resolveTurnstileSecret", () => {
   });
 
   it("fails closed in production without a secret", () => {
-    process.env.NODE_ENV = "production";
+    process.env = { ...env, NODE_ENV: "production" };
     delete process.env.CI;
     delete process.env.VITEST;
     delete process.env.TURNSTILE_SECRET_KEY;
@@ -26,10 +26,13 @@ describe("resolveTurnstileSecret", () => {
   });
 
   it("rejects the public test secret in production", () => {
-    process.env.NODE_ENV = "production";
+    process.env = {
+      ...env,
+      NODE_ENV: "production",
+      TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
+    };
     delete process.env.CI;
     delete process.env.VITEST;
-    process.env.TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA";
     expect(resolveTurnstileSecret()).toBeNull();
   });
 });
