@@ -231,3 +231,10 @@ model AnalyticsGscCache {
   fetchedAt DateTime @default(now())
   expiresAt DateTime
 }
+
+/// Persisted analytics ingest rate limits (survives restarts; shared if multiple workers use one DB).
+model AnalyticsRateLimit {
+  bucketKey String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+}

@@ -72,14 +72,13 @@ export async function fetchAnalyticsSummary(range: DateRange) {
     })
   ]);
 
-  const durations = await prisma.analyticsPageview.findMany({
+  const durationAgg = await prisma.analyticsPageview.aggregate({
     where: { ...where, durationMs: { not: null } },
-    select: { durationMs: true }
+    _avg: { durationMs: true },
+    _count: { durationMs: true }
   });
   const avgDurationMs =
-    durations.length > 0
-      ? Math.round(durations.reduce((s, r) => s + (r.durationMs ?? 0), 0) / durations.length)
-      : 0;
+    durationAgg._count.durationMs > 0 ? Math.round(durationAgg._avg.durationMs ?? 0) : 0;
 
   const [
     topPages,

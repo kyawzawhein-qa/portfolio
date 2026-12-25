@@ -8,9 +8,18 @@ function ga4Enabled(): boolean {
   return Boolean(process.env.GA4_MEASUREMENT_ID?.trim());
 }
 
-function applySecurityHeaders(response: NextResponse, nonce: string) {
-  const ga4 = ga4Enabled();
-  response.headers.set("Content-Security-Policy", buildContentSecurityPolicy(nonce, ga4));
+function newCspNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Buffer.from(bytes).toString("base64");
+}
+
+function applyCsp(requestHeaders: Headers, response: NextResponse, nonce: string) {
+  const csp = buildContentSecurityPolicy(nonce, ga4Enabled());
+  requestHeaders.set("x-nonce", nonce);
+  // Next.js App Router reads CSP on the *request* to stamp nonces on its inline scripts (production).
+  requestHeaders.set("Content-Security-Policy", csp);
+  response.headers.set("Content-Security-Policy", csp);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("X-Frame-Options", "DENY");
@@ -21,15 +30,12 @@ function applySecurityHeaders(response: NextResponse, nonce: string) {
   if (process.env.NODE_ENV === "production") {
     response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
-  response.headers.set("x-nonce", nonce);
   return response;
 }
 
 export async function middleware(request: NextRequest) {
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const nonce = newCspNonce();
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/admin")) {
@@ -40,7 +46,8 @@ export async function middleware(request: NextRequest) {
     if (!token) {
       const login = new URL("/login", request.url);
       login.searchParams.set("callbackUrl", pathname);
-      return applySecurityHeaders(NextResponse.redirect(login), nonce);
+      const redirect = NextResponse.redirect(login);
+      return applyCsp(new Headers(request.headers), redirect, nonce);
     }
   }
 
@@ -48,7 +55,7 @@ export async function middleware(request: NextRequest) {
     request: { headers: requestHeaders }
   });
 
-  applySecurityHeaders(response, nonce);
+  applyCsp(requestHeaders, response, nonce);
 
   if (pathname.startsWith("/admin")) {
     const csrf = request.cookies.get(CSRF_COOKIE)?.value;

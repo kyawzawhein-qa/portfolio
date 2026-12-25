@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const headerList = headers();
-  const limited = rateLimitAnalytics(headerList);
+  const limited = await rateLimitAnalytics(headerList);
   if (!limited.ok) {
     return NextResponse.json(
       { ok: false, reason: "rate_limited" },

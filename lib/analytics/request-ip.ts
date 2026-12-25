@@ -24,5 +24,6 @@ export function getAnalyticsClientIp(headers: Headers): string | null {
   }
 
   // TODO(PR-C): use shared proxy-aware IP resolution once lib/client-ip.ts is hardened.
+  // Until then: bind Node to localhost and terminate TLS/proxy only via Caddy/Cloudflare so clients cannot forge cf-* headers.
   return null;
 }
