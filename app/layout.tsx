@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
 import { Space_Grotesk, IBM_Plex_Sans } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import VisitorRecorder from "@/components/VisitorRecorder";
@@ -9,7 +10,6 @@ import ConsentBanner from "@/components/analytics/ConsentBanner";
 import { readGa4PublicConfig } from "@/lib/analytics/ga4";
 import { getUniqueVisitorCount } from "@/lib/visitors";
 import { headers } from "next/headers";
-import { THEME_SCRIPT } from "@/lib/security/csp";
 
 export const dynamic = "force-dynamic";
 
@@ -87,8 +87,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en" className={`dark ${display.variable} ${body.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-background bg-gradient-to-b from-slate-50 via-white to-slate-100 font-sans antialiased dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-        {/* Allowed by CSP sha256 hash in middleware (no nonce — avoids hash/nonce mismatch blocking theme on reload). */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
         <script
           nonce={nonce}
           type="application/ld+json"
