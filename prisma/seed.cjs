@@ -259,6 +259,12 @@ async function main() {
       ]
     });
 
+    await prisma.adminSecuritySetting.upsert({
+      where: { id: 1 },
+      create: { id: 1, allowPasswordLogin: true },
+      update: { allowPasswordLogin: true }
+    });
+
     console.log("Database seeded successfully!");
   } catch (error) {
     console.error("Error seeding database:", error);

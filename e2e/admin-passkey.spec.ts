@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { loginAsAdmin } from "./helpers/admin-login";
 
-const adminUser = process.env.ADMIN_EMAIL || "admin@example.com";
 const adminPass = process.env.ADMIN_PASSWORD || "changeme";
 
 test.describe("admin passkey (WebAuthn)", () => {
   test("register passkey with virtual authenticator and sign in", async ({ page }) => {
     test.setTimeout(120_000);
+
+    await loginAsAdmin(page);
 
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("WebAuthn.enable");
@@ -18,12 +20,6 @@ test.describe("admin passkey (WebAuthn)", () => {
         isUserVerified: true
       }
     });
-
-    await page.goto("/login");
-    await page.locator("#email").fill(adminUser);
-    await page.locator("#password").fill(adminPass);
-    await page.getByRole("button", { name: /sign in/i }).click();
-    await expect(page).toHaveURL(/\/admin/, { timeout: 15_000 });
 
     await page.goto("/admin/security");
     await expect(page.getByRole("heading", { name: "Security" })).toBeVisible();

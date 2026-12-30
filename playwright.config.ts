@@ -27,7 +27,7 @@ export default defineConfig({
       NEXTAUTH_SECRET:
         process.env.NEXTAUTH_SECRET || "e2e-nextauth-secret-at-least-32-characters-long",
       ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@example.com",
-      ADMIN_PASSWORD: "",
+      ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "changeme",
       ADMIN_PASSWORD_HASH:
         process.env.ADMIN_PASSWORD_HASH ||
         "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave",
