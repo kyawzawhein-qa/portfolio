@@ -3,6 +3,12 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.PLAYWRIGHT_PORT || 3100);
 /** localhost is required for WebAuthn RP ID in Chromium (IPs are rejected). */
 const baseURL = `http://localhost:${port}`;
+const isCi = process.env.CI === "true" || process.env.CI === "1";
+
+/** CI runs `npm run build` in the workflow; avoid a second build here (Google Fonts fetch can flake). */
+const webServerCommand = isCi
+  ? `npx next start -p ${port}`
+  : `npx prisma migrate deploy && npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -16,7 +22,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx prisma migrate deploy && npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`,
+    command: webServerCommand,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
@@ -27,7 +33,7 @@ export default defineConfig({
       NEXTAUTH_SECRET:
         process.env.NEXTAUTH_SECRET || "e2e-nextauth-secret-at-least-32-characters-long",
       ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@example.com",
-      ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "changeme",
+      ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "",
       ADMIN_PASSWORD_HASH:
         process.env.ADMIN_PASSWORD_HASH ||
         "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave",

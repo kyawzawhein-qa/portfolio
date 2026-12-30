@@ -48,6 +48,15 @@ import {
   Sparkles,
   Trash2
 } from "lucide-react";
+import {
+  adminDangerBtn as dangerBtn,
+  adminField as fieldClass,
+  adminFileInput,
+  adminNavPill,
+  adminPrimaryBtn as primaryBtn,
+  adminSecondaryBtn,
+  adminStatCard
+} from "@/lib/admin-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -55,13 +64,6 @@ function formatDateInput(date: Date | null) {
   if (!date) return "";
   return date.toISOString().slice(0, 10);
 }
-
-const fieldClass =
-  "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none ring-cyan-400 focus:ring";
-const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-cyan-400";
-const dangerBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-rose-500/40 px-3 py-2 text-sm text-rose-300 hover:bg-rose-500/10";
 
 export default async function AdminPage() {
   const profile = await prisma.profile.findFirst({
@@ -84,7 +86,7 @@ export default async function AdminPage() {
   });
 
   if (!profile) {
-    return <p className="text-slate-300">Profile not found. Run seed first.</p>;
+    return <p className="text-foreground/85">Profile not found. Run seed first.</p>;
   }
 
   const heroTags = parseJsonStringArray(profile.heroTags).join(", ");
@@ -101,19 +103,16 @@ export default async function AdminPage() {
     <div className="space-y-6">
       <header className="glass-card flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
+          <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
             <Sparkles className="h-4 w-4" />
             Portfolio CMS
           </p>
-          <h1 className="text-2xl font-semibold text-white">Admin Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold text-foreground">Admin Dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Add, update, or delete every public section — including Playwright demo GitHub links.
           </p>
         </div>
-        <Link
-          href="/admin/blog"
-          className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-sm font-medium text-cyan-100 hover:bg-cyan-500/20"
-        >
+        <Link href="/admin/blog" className={`${adminSecondaryBtn}`}>
           <FileText className="h-4 w-4" />
           Manage blog
         </Link>
@@ -136,7 +135,7 @@ export default async function AdminPage() {
           <a
             key={id}
             href={`#${id}`}
-            className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 transition hover:border-cyan-500/40 hover:text-cyan-200"
+            className={adminNavPill}
           >
             {label}
           </a>
@@ -147,10 +146,10 @@ export default async function AdminPage() {
         {dashboardStats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <article key={stat.label} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-              <Icon className="mb-3 h-5 w-5 text-cyan-300" />
-              <p className="text-2xl font-semibold text-white">{stat.value}</p>
-              <p className="text-xs uppercase tracking-[0.18em] text-slate-500">{stat.label}</p>
+            <article key={stat.label} className={adminStatCard}>
+              <Icon className="mb-3 h-5 w-5 text-accent" />
+              <p className="text-2xl font-semibold text-foreground">{stat.value}</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{stat.label}</p>
             </article>
           );
         })}
@@ -158,36 +157,36 @@ export default async function AdminPage() {
 
       <section id="profile" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-white">Profile Story</h2>
-          <p className="text-sm text-slate-400">Headline, social links, resume, and hero tags shown on the homepage.</p>
+          <h2 className="text-lg font-semibold text-foreground">Profile Story</h2>
+          <p className="text-sm text-muted-foreground">Headline, social links, resume, and hero tags shown on the homepage.</p>
         </div>
 
         <form action={updateProfile} encType="multipart/form-data" className="grid gap-5 lg:grid-cols-[260px_1fr]">
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+            <div className="overflow-hidden rounded-xl border border-border bg-muted">
               {profile.profileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.profileImage} alt={profile.name} className="h-72 w-full object-cover" />
               ) : (
-                <div className="flex h-72 items-center justify-center text-slate-500">
+                <div className="flex h-72 items-center justify-center text-muted-foreground">
                   <ImagePlus className="h-10 w-10" />
                 </div>
               )}
             </div>
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-slate-300">Upload profile image</span>
-              <input name="profileImageFile" type="file" accept="image/*" className="cursor-pointer text-sm file:mr-3 file:rounded-md file:border-0 file:bg-cyan-500 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-950" />
+              <span className="mb-2 block text-sm font-medium text-foreground/85">Upload profile image</span>
+              <input name="profileImageFile" type="file" accept="image/*" className={adminFileInput} />
             </label>
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-slate-300">Or image URL</span>
+              <span className="mb-2 block text-sm font-medium text-foreground/85">Or image URL</span>
               <input name="profileImage" defaultValue={profile.profileImage ?? ""} placeholder="https://..." className={fieldClass} />
             </label>
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-slate-300">Upload resume (PDF/DOCX)</span>
-              <input name="resumeFile" type="file" accept=".pdf,.docx,application/pdf" className="cursor-pointer text-sm file:mr-3 file:rounded-md file:border-0 file:bg-cyan-500 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-950" />
+              <span className="mb-2 block text-sm font-medium text-foreground/85">Upload resume (PDF/DOCX)</span>
+              <input name="resumeFile" type="file" accept=".pdf,.docx,application/pdf" className={adminFileInput} />
             </label>
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-slate-300">Or resume URL/path</span>
+              <span className="mb-2 block text-sm font-medium text-foreground/85">Or resume URL/path</span>
               <input name="resumeUrl" defaultValue={profile.resumeUrl ?? "/KYAWZAWHEIN_QA_ENGINEER.docx"} placeholder="/resume.pdf" className={fieldClass} />
             </label>
           </div>
@@ -214,19 +213,19 @@ export default async function AdminPage() {
       <section id="projects" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-              <FolderGit2 className="h-5 w-5 text-cyan-300" />
+            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+              <FolderGit2 className="h-5 w-5 text-accent" />
               Projects & Playwright Demos
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Manage every demo project, GitHub repo link, case-study fields, and tech stack from here.
             </p>
           </div>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{profile.projects.length} projects</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{profile.projects.length} projects</span>
         </div>
 
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4" open>
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add new project / Playwright demo</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30" open>
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add new project / Playwright demo</summary>
           <form action={createProject} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="title" placeholder="Title" required className={fieldClass} />
             <input name="category" placeholder='Category (e.g. "Playwright Demo")' className={fieldClass} />
@@ -239,7 +238,7 @@ export default async function AdminPage() {
             <textarea name="approach" placeholder="Approach" rows={2} className={`${fieldClass} md:col-span-2`} />
             <textarea name="outcome" placeholder="Outcome / metrics" rows={2} className={`${fieldClass} md:col-span-2`} />
             <input name="order" type="number" placeholder="Order (1,2,3...)" className={fieldClass} />
-            <label className="flex items-center gap-2 text-sm text-slate-300">
+            <label className="flex items-center gap-2 text-sm text-foreground/85">
               <input name="featured" type="checkbox" /> Featured
             </label>
             <button className={`${primaryBtn} md:col-span-2`}>Add Project</button>
@@ -248,11 +247,11 @@ export default async function AdminPage() {
 
         <div className="mt-5 space-y-4">
           {profile.projects.map((project) => (
-            <article key={project.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <article key={project.id} className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
               <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-base font-semibold text-white">{project.title}</p>
-                  <p className="text-sm text-cyan-300">{project.category || "Project"} · {project.githubUrl || "No GitHub link"}</p>
+                  <p className="text-base font-semibold text-foreground">{project.title}</p>
+                  <p className="text-sm text-accent">{project.category || "Project"} · {project.githubUrl || "No GitHub link"}</p>
                 </div>
                 <form action={deleteProject}>
                   <input type="hidden" name="id" value={project.id} />
@@ -280,7 +279,7 @@ export default async function AdminPage() {
                 <textarea name="approach" defaultValue={project.approach ?? ""} rows={2} placeholder="Approach" className={`${fieldClass} md:col-span-2`} />
                 <textarea name="outcome" defaultValue={project.outcome ?? ""} rows={2} placeholder="Outcome" className={`${fieldClass} md:col-span-2`} />
                 <input name="order" type="number" defaultValue={project.order} className={fieldClass} />
-                <label className="flex items-center gap-2 text-sm text-slate-300">
+                <label className="flex items-center gap-2 text-sm text-foreground/85">
                   <input name="featured" type="checkbox" defaultChecked={project.featured} /> Featured
                 </label>
                 <button className={`${primaryBtn} md:col-span-2`}>
@@ -296,17 +295,17 @@ export default async function AdminPage() {
       <section id="experience" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-              <BriefcaseBusiness className="h-5 w-5 text-cyan-300" />
+            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+              <BriefcaseBusiness className="h-5 w-5 text-accent" />
               Work Experience
             </h2>
-            <p className="mt-1 text-sm text-slate-400">Add roles and bullet points shown on flip cards.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Add roles and bullet points shown on flip cards.</p>
           </div>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{profile.experiences.length} roles</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{profile.experiences.length} roles</span>
         </div>
 
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add new experience</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add new experience</summary>
           <form action={createExperience} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="role" placeholder="Role" required className={fieldClass} />
             <input name="company" placeholder="Company" required className={fieldClass} />
@@ -314,7 +313,7 @@ export default async function AdminPage() {
             <input name="startDate" type="date" required className={fieldClass} />
             <input name="endDate" type="date" className={fieldClass} />
             <input name="order" type="number" placeholder="Order (1,2,3...)" className={fieldClass} />
-            <label className="flex items-center gap-2 text-sm text-slate-300">
+            <label className="flex items-center gap-2 text-sm text-foreground/85">
               <input name="isCurrent" type="checkbox" /> Current role
             </label>
             <textarea name="highlights" placeholder="Bullet points, one per line" rows={5} className={`${fieldClass} md:col-span-2`} />
@@ -324,11 +323,11 @@ export default async function AdminPage() {
 
         <div className="mt-5 space-y-4">
           {profile.experiences.map((exp) => (
-            <article key={exp.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <article key={exp.id} className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
               <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-base font-semibold text-white">{exp.role}</p>
-                  <p className="text-sm text-cyan-300">{exp.company}</p>
+                  <p className="text-base font-semibold text-foreground">{exp.role}</p>
+                  <p className="text-sm text-accent">{exp.company}</p>
                 </div>
                 <form action={deleteExperience}>
                   <input type="hidden" name="id" value={exp.id} />
@@ -346,7 +345,7 @@ export default async function AdminPage() {
                 <input name="startDate" type="date" defaultValue={formatDateInput(exp.startDate)} required className={fieldClass} />
                 <input name="endDate" type="date" defaultValue={formatDateInput(exp.endDate)} className={fieldClass} />
                 <input name="order" type="number" defaultValue={exp.order} className={fieldClass} />
-                <label className="flex items-center gap-2 text-sm text-slate-300">
+                <label className="flex items-center gap-2 text-sm text-foreground/85">
                   <input name="isCurrent" type="checkbox" defaultChecked={exp.isCurrent} /> Current role
                 </label>
                 <textarea
@@ -368,16 +367,16 @@ export default async function AdminPage() {
       <section id="education" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-              <GraduationCap className="h-5 w-5 text-cyan-300" />
+            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+              <GraduationCap className="h-5 w-5 text-accent" />
               Education
             </h2>
           </div>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{profile.educations.length} records</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{profile.educations.length} records</span>
         </div>
 
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add new education</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add new education</summary>
           <form action={createEducation} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="degree" placeholder="Degree" required className={fieldClass} />
             <input name="institution" placeholder="Institution" required className={fieldClass} />
@@ -389,7 +388,7 @@ export default async function AdminPage() {
 
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {profile.educations.map((edu) => (
-            <article key={edu.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <article key={edu.id} className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
               <form action={updateEducation} className="grid gap-3">
                 <input type="hidden" name="id" value={edu.id} />
                 <input name="degree" defaultValue={edu.degree} required className={fieldClass} />
@@ -418,16 +417,16 @@ export default async function AdminPage() {
       <section id="skills" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-              <Pencil className="h-5 w-5 text-cyan-300" />
+            <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+              <Pencil className="h-5 w-5 text-accent" />
               Skills
             </h2>
           </div>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{profile.skills.length} skills</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{profile.skills.length} skills</span>
         </div>
 
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add new skill</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add new skill</summary>
           <form action={createSkill} className="mt-4 grid gap-3 md:grid-cols-3">
             <input name="name" placeholder="Skill" required className={fieldClass} />
             <input name="category" placeholder="Category" className={fieldClass} />
@@ -438,7 +437,7 @@ export default async function AdminPage() {
 
         <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {profile.skills.map((skill) => (
-            <article key={skill.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <article key={skill.id} className="rounded-xl border border-border bg-muted/50 p-3 dark:bg-muted/30">
               <form action={updateSkill} className="grid gap-2">
                 <input type="hidden" name="id" value={skill.id} />
                 <input name="name" defaultValue={skill.name} required className={fieldClass} />
@@ -463,11 +462,11 @@ export default async function AdminPage() {
 
       <section id="metrics" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-white">Quality Snapshot Metrics</h2>
-          <p className="text-sm text-slate-400">Hero metric cards (years, defects, domains, etc.).</p>
+          <h2 className="text-lg font-semibold text-foreground">Quality Snapshot Metrics</h2>
+          <p className="text-sm text-muted-foreground">Hero metric cards (years, defects, domains, etc.).</p>
         </div>
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add metric</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add metric</summary>
           <form action={createMetric} className="mt-4 grid gap-3 md:grid-cols-3">
             <input name="label" placeholder="Label" required className={fieldClass} />
             <input name="value" placeholder="Value" required className={fieldClass} />
@@ -477,7 +476,7 @@ export default async function AdminPage() {
         </details>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
           {profile.metrics.map((metric) => (
-            <article key={metric.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <article key={metric.id} className="rounded-xl border border-border bg-muted/50 p-3 dark:bg-muted/30">
               <form action={updateMetric} className="grid gap-2 md:grid-cols-3">
                 <input type="hidden" name="id" value={metric.id} />
                 <input name="label" defaultValue={metric.label} required className={fieldClass} />
@@ -496,11 +495,11 @@ export default async function AdminPage() {
 
       <section id="signals" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-white">Market Signals</h2>
-          <p className="text-sm text-slate-400">Three capability cards under the hero. Tone: cyan, emerald, or amber.</p>
+          <h2 className="text-lg font-semibold text-foreground">Market Signals</h2>
+          <p className="text-sm text-muted-foreground">Three capability cards under the hero. Tone: cyan, emerald, or amber.</p>
         </div>
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add signal</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add signal</summary>
           <form action={createMarketSignal} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="title" placeholder="Title" required className={fieldClass} />
             <select name="tone" className={fieldClass} defaultValue="cyan">
@@ -515,7 +514,7 @@ export default async function AdminPage() {
         </details>
         <div className="mt-5 space-y-3">
           {profile.marketSignals.map((signal) => (
-            <article key={signal.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <article key={signal.id} className="rounded-xl border border-border bg-muted/50 p-3 dark:bg-muted/30">
               <form action={updateMarketSignal} className="grid gap-2 md:grid-cols-2">
                 <input type="hidden" name="id" value={signal.id} />
                 <input name="title" defaultValue={signal.title} required className={fieldClass} />
@@ -539,11 +538,11 @@ export default async function AdminPage() {
 
       <section id="delivery" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-white">QA Capability Map</h2>
-          <p className="text-sm text-slate-400">Delivery stack rows (Manual QA, Automation, Backend, Workflow).</p>
+          <h2 className="text-lg font-semibold text-foreground">QA Capability Map</h2>
+          <p className="text-sm text-muted-foreground">Delivery stack rows (Manual QA, Automation, Backend, Workflow).</p>
         </div>
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add delivery item</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add delivery item</summary>
           <form action={createDeliveryItem} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="label" placeholder="Label" required className={fieldClass} />
             <input name="order" type="number" placeholder="Order" className={fieldClass} />
@@ -553,7 +552,7 @@ export default async function AdminPage() {
         </details>
         <div className="mt-5 space-y-3">
           {profile.deliveryItems.map((item) => (
-            <article key={item.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <article key={item.id} className="rounded-xl border border-border bg-muted/50 p-3 dark:bg-muted/30">
               <form action={updateDeliveryItem} className="grid gap-2 md:grid-cols-2">
                 <input type="hidden" name="id" value={item.id} />
                 <input name="label" defaultValue={item.label} required className={fieldClass} />
@@ -572,14 +571,14 @@ export default async function AdminPage() {
 
       <section id="testimonials" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-            <MessageSquareQuote className="h-5 w-5 text-cyan-300" />
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+            <MessageSquareQuote className="h-5 w-5 text-accent" />
             Testimonials
           </h2>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{profile.testimonials.length}</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{profile.testimonials.length}</span>
         </div>
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add testimonial</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add testimonial</summary>
           <form action={createTestimonial} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="name" placeholder="Name" required className={fieldClass} />
             <input name="role" placeholder="Role" className={fieldClass} />
@@ -593,7 +592,7 @@ export default async function AdminPage() {
         </details>
         <div className="mt-5 space-y-3">
           {profile.testimonials.map((t) => (
-            <article key={t.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <article key={t.id} className="rounded-xl border border-border bg-muted/50 p-3 dark:bg-muted/30">
               <form action={updateTestimonial} className="grid gap-2 md:grid-cols-2">
                 <input type="hidden" name="id" value={t.id} />
                 <input name="name" defaultValue={t.name} required className={fieldClass} />
@@ -616,14 +615,14 @@ export default async function AdminPage() {
 
       <section id="certs" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-            <ShieldCheck className="h-5 w-5 text-cyan-300" />
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+            <ShieldCheck className="h-5 w-5 text-accent" />
             Certifications
           </h2>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{profile.certifications.length}</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{profile.certifications.length}</span>
         </div>
-        <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Add certification</summary>
+        <details className="rounded-xl border border-border bg-muted/50 p-4 dark:bg-muted/30">
+          <summary className="cursor-pointer text-sm font-semibold text-accent">Add certification</summary>
           <form action={createCertification} className="mt-4 grid gap-3 md:grid-cols-2">
             <input name="name" placeholder="Name" required className={fieldClass} />
             <input name="issuer" placeholder="Issuer" className={fieldClass} />
@@ -636,7 +635,7 @@ export default async function AdminPage() {
         </details>
         <div className="mt-5 space-y-3">
           {profile.certifications.map((cert) => (
-            <article key={cert.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <article key={cert.id} className="rounded-xl border border-border bg-muted/50 p-3 dark:bg-muted/30">
               <form action={updateCertification} className="grid gap-2 md:grid-cols-2">
                 <input type="hidden" name="id" value={cert.id} />
                 <input name="name" defaultValue={cert.name} required className={fieldClass} />
@@ -658,29 +657,29 @@ export default async function AdminPage() {
 
       <section id="messages" className="glass-card scroll-mt-6 p-6">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
-            <Inbox className="h-5 w-5 text-cyan-300" />
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+            <Inbox className="h-5 w-5 text-accent" />
             Contact Messages
           </h2>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{unreadCount} unread</span>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/85">{unreadCount} unread</span>
         </div>
         {messages.length === 0 ? (
-          <p className="text-sm text-slate-400">No messages yet.</p>
+          <p className="text-sm text-muted-foreground">No messages yet.</p>
         ) : (
           <div className="space-y-3">
             {messages.map((msg) => (
               <article
                 key={msg.id}
-                className={`rounded-xl border p-4 ${msg.read ? "border-slate-800 bg-slate-950/50" : "border-cyan-500/30 bg-slate-950/80"}`}
+                className={`rounded-xl border p-4 ${msg.read ? "border-border bg-muted/40" : "border-accent/50 bg-accent/5"}`}
               >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-white">
+                  <p className="font-semibold text-foreground">
                     {msg.name}{" "}
-                    <span className="font-normal text-cyan-300">&lt;{msg.email}&gt;</span>
+                    <span className="font-normal text-accent">&lt;{msg.email}&gt;</span>
                   </p>
-                  <p className="text-xs text-slate-500">{msg.createdAt.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">{msg.createdAt.toLocaleString()}</p>
                 </div>
-                <p className="mb-3 whitespace-pre-wrap text-sm text-slate-300">{msg.message}</p>
+                <p className="mb-3 whitespace-pre-wrap text-sm text-foreground/85">{msg.message}</p>
                 <div className="flex flex-wrap gap-2">
                   {!msg.read ? (
                     <form action={markContactRead}>
@@ -692,7 +691,7 @@ export default async function AdminPage() {
                     <input type="hidden" name="id" value={msg.id} />
                     <button className={dangerBtn}>Delete</button>
                   </form>
-                  <a href={`mailto:${msg.email}`} className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-cyan-500/40">
+                  <a href={`mailto:${msg.email}`} className="rounded-lg border border-border px-3 py-2 text-sm text-foreground/85 hover:border-accent/50">
                     Reply by email
                   </a>
                 </div>

@@ -26,7 +26,7 @@ export function DeleteBlogPostButton({ postId, title }: DeleteBlogPostButtonProp
           router.refresh();
         });
       }}
-      className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-2 py-1 text-xs text-red-200 hover:bg-red-500/10 disabled:opacity-50"
+      className="inline-flex items-center gap-1 rounded-lg border border-red-500/40 px-2 py-1 text-xs text-red-700 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-200"
     >
       <Trash2 className="h-3.5 w-3.5" />
       Delete

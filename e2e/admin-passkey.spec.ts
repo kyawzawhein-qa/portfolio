@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginAsAdmin } from "./helpers/admin-login";
-
-const adminPass = process.env.ADMIN_PASSWORD || "changeme";
+import { getPlaywrightAdminPassword, loginAsAdmin } from "./helpers/admin-login";
 
 test.describe("admin passkey (WebAuthn)", () => {
   test("register passkey with virtual authenticator and sign in", async ({ page }) => {
@@ -25,7 +23,7 @@ test.describe("admin passkey (WebAuthn)", () => {
     await expect(page.getByRole("heading", { name: "Security" })).toBeVisible();
 
     await page.getByRole("button", { name: "Add passkey" }).click();
-    await page.locator('input[name="password"]').fill(adminPass);
+    await page.locator('input[name="password"]').fill(getPlaywrightAdminPassword());
     await page.getByRole("button", { name: /confirm password/i }).click();
 
     await expect(page.getByText(/passkey added/i)).toBeVisible({ timeout: 20_000 });

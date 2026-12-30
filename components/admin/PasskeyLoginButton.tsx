@@ -4,6 +4,7 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { authenticateWithPasskeyLogin } from "@/lib/passkey-client";
+import { adminSecondaryBtn } from "@/lib/admin-ui";
 
 type Props = {
   adminEmail: string;
@@ -44,11 +45,11 @@ export function PasskeyLoginButton({ adminEmail }: Props) {
         type="button"
         onClick={handlePasskeyLogin}
         disabled={loading}
-        className="w-full rounded-lg border border-cyan-500/40 bg-slate-950/80 px-3 py-2 text-sm font-medium text-cyan-200 transition hover:border-cyan-400 hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+        className={`w-full ${adminSecondaryBtn}`}
       >
         {loading ? "Waiting for device…" : "Unlock with Face ID / passkey"}
       </button>
-      {error ? <p className="text-sm text-rose-400">{error}</p> : null}
+      {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
     </div>
   );
 }

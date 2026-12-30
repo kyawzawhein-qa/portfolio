@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { PasskeyLoginButton } from "@/components/admin/PasskeyLoginButton";
 import { reauthenticateWithPassword } from "@/lib/passkey-client";
+import { adminField, adminFieldLabel, adminMuted, adminPrimaryBtn } from "@/lib/admin-ui";
 
 type Props = {
   adminEmail: string;
@@ -53,23 +54,23 @@ export function LoginForm({ adminEmail, passkeyLoginEnabled, passwordLoginEnable
 
   return (
     <div className="glass-card mx-auto w-full max-w-md space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Admin Login</h1>
-      <p className="text-sm text-slate-400">Login to manage portfolio content.</p>
+      <h1 className="text-xl font-semibold text-foreground">Admin Login</h1>
+      <p className={adminMuted}>Login to manage portfolio content.</p>
 
       {passkeyLoginEnabled ? <PasskeyLoginButton adminEmail={adminEmail} /> : null}
 
       {showDivider ? (
-        <div className="flex items-center gap-3 text-xs text-slate-500">
-          <div className="h-px flex-1 bg-slate-800" />
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="h-px flex-1 bg-border" />
           <span>or use password</span>
-          <div className="h-px flex-1 bg-slate-800" />
+          <div className="h-px flex-1 bg-border" />
         </div>
       ) : null}
 
       {passwordLoginEnabled ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm text-slate-300" htmlFor="email">
+            <label className={adminFieldLabel} htmlFor="email">
               Username
             </label>
             <input
@@ -78,34 +79,24 @@ export function LoginForm({ adminEmail, passkeyLoginEnabled, passwordLoginEnable
               type="text"
               required
               defaultValue={adminEmail}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none ring-cyan-400 focus:ring"
+              className={adminField}
             />
           </div>
           <div className="space-y-2">
-            <label className="text-sm text-slate-300" htmlFor="password">
+            <label className={adminFieldLabel} htmlFor="password">
               Password
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none ring-cyan-400 focus:ring"
-            />
+            <input id="password" name="password" type="password" required className={adminField} />
           </div>
-          {error ? <p className="text-sm text-rose-400">{error}</p> : null}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+          <button type="submit" disabled={loading} className={`w-full ${adminPrimaryBtn}`}>
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
       ) : null}
 
       {!passkeyLoginEnabled && !passwordLoginEnabled ? (
-        <p className="text-sm text-rose-400">Admin sign-in is not configured.</p>
+        <p className="text-sm text-rose-600 dark:text-rose-400">Admin sign-in is not configured.</p>
       ) : null}
     </div>
   );

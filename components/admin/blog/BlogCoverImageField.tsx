@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import { uploadBlogImageFile } from "@/lib/blog-images/client-upload";
+import { adminField, adminGhostBtn, adminPanel } from "@/lib/admin-ui";
 
 type BlogCoverImageFieldProps = {
   coverImage: string | null;
@@ -36,15 +37,15 @@ export function BlogCoverImageField({
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4 md:col-span-2">
+    <div className={`space-y-3 md:col-span-2 ${adminPanel}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium text-slate-300">Cover image (optional)</span>
+        <span className="text-sm font-medium text-foreground/85">Cover image (optional)</span>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:border-cyan-500/40 disabled:opacity-50"
+            className={`${adminGhostBtn} px-3 py-1.5 text-xs`}
           >
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
             {coverImage ? "Replace" : "Upload"}
@@ -54,7 +55,7 @@ export function BlogCoverImageField({
               type="button"
               disabled={uploading}
               onClick={() => onCoverImageChange(null)}
-              className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-200 hover:border-red-400/50 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-red-500/40 px-3 py-1.5 text-xs text-red-700 hover:border-red-400/50 disabled:opacity-50 dark:text-red-200"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Remove
@@ -75,28 +76,28 @@ export function BlogCoverImageField({
         }}
       />
 
-      {error ? <p className="text-xs text-red-300">{error}</p> : null}
+      {error ? <p className="text-xs text-red-700 dark:text-red-300">{error}</p> : null}
 
       {coverImage ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+          <div className="overflow-hidden rounded-lg border border-border bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={coverImage} alt={coverImageAlt || "Cover preview"} className="max-h-48 w-full max-w-sm object-cover" />
           </div>
           <label className="block flex-1 space-y-1 text-sm">
-            <span className="text-slate-400">Alt text</span>
+            <span className="text-muted-foreground">Alt text</span>
             <input
               value={coverImageAlt}
               onChange={(e) => onCoverImageAltChange(e.target.value)}
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
+              className={adminField}
               placeholder="Describe the cover for accessibility and SEO"
             />
           </label>
         </div>
       ) : (
-        <p className="inline-flex items-center gap-2 text-xs text-slate-500">
+        <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
           <ImageIcon className="h-4 w-4" />
-          JPEG, PNG, WebP, or GIF up to 5 MB — stored under <code className="text-cyan-200/80">public/uploads/blog</code>.
+          JPEG, PNG, WebP, or GIF up to 5 MB — stored under <code className="text-accent/80">public/uploads/blog</code>.
         </p>
       )}
     </div>
