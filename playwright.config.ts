@@ -15,7 +15,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`,
+    command: `npx prisma migrate deploy && npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
