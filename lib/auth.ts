@@ -13,6 +13,8 @@ import {
   recordAdminLoginFailure
 } from "@/lib/admin-login-throttle";
 import { getClientIpFromHeaders } from "@/lib/client-ip";
+import { consumePasskeyLoginToken } from "@/lib/passkey-login-token";
+import { isPasswordLoginAllowed } from "@/lib/admin-security-settings";
 
 const adminUsername = process.env.ADMIN_EMAIL || "kyawzawhein";
 function getThrottlePepper(): string {
@@ -48,7 +50,8 @@ export const authOptions: NextAuthOptions = {
       name: "Credentials",
       credentials: {
         email: { label: "Username", type: "text" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
+        passkeyLoginToken: { label: "Passkey login token", type: "text" }
       },
       async authorize(credentials, req) {
         if (!isAdminAuthEnabled()) {
@@ -58,6 +61,22 @@ export const authOptions: NextAuthOptions = {
         const ip = clientIpFromAuthorizeRequest(req);
         const throttle = await checkAdminLoginAllowed(ip, getThrottlePepper());
         if (!throttle.allowed) {
+          return null;
+        }
+
+        const passkeyToken = (credentials?.passkeyLoginToken || "").trim();
+        if (passkeyToken) {
+          const consumed = await consumePasskeyLoginToken(passkeyToken);
+          if (!consumed) {
+            await recordAdminLoginFailure(ip, getThrottlePepper());
+            return null;
+          }
+          await clearAdminLoginFailures(ip, getThrottlePepper());
+          return { id: "admin", email: adminUsername, name: "Admin" };
+        }
+
+        if (!(await isPasswordLoginAllowed())) {
+          await recordAdminLoginFailure(ip, getThrottlePepper());
           return null;
         }
 

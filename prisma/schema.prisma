@@ -184,3 +184,52 @@ model BlogPost {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+/// Registered WebAuthn passkeys for admin login (biometrics stay on device).
+model AdminPasskey {
+  id           String    @id @default(cuid())
+  credentialId String    @unique
+  publicKey    String
+  counter      BigInt    @default(0)
+  transports   String?
+  deviceName   String    @default("Passkey")
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+}
+
+/// Short-lived, single-use WebAuthn challenges bound to a browser session cookie.
+model AdminWebAuthnChallenge {
+  id        String    @id @default(cuid())
+  challenge String    @unique
+  purpose   String
+  bindKey   String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([bindKey])
+  @@index([expiresAt])
+}
+
+/// One-time tokens bridging verified passkey login into NextAuth credentials sign-in.
+model AdminPasskeyLoginToken {
+  token     String    @id
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+/// Singleton admin security preferences (id must be 1).
+model AdminSecuritySetting {
+  id                 Int     @id @default(1)
+  allowPasswordLogin Boolean @default(true)
+}
+
+/// Admin security audit events (no secrets).
+model AdminAuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  detail    String?
+  ipHash    String?
+  createdAt DateTime @default(now())
+}

@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT || 3100);
-const baseURL = `http://127.0.0.1:${port}`;
+/** localhost is required for WebAuthn RP ID in Chromium (IPs are rejected). */
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -18,7 +19,7 @@ export default defineConfig({
     command: `npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    timeout: 300_000,
     env: {
       ...process.env,
       DATABASE_URL: process.env.DATABASE_URL || "file:./e2e.db",
@@ -32,7 +33,9 @@ export default defineConfig({
         "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave",
       VISITOR_HASH_SALT:
         process.env.VISITOR_HASH_SALT || "e2e-visitor-salt-at-least-32-characters-long-value",
-      NEXT_PUBLIC_SITE_URL: baseURL
+      NEXT_PUBLIC_SITE_URL: baseURL,
+      WEBAUTHN_RP_ID: process.env.WEBAUTHN_RP_ID || "localhost",
+      WEBAUTHN_ORIGINS: process.env.WEBAUTHN_ORIGINS || baseURL
     }
   }
 });
