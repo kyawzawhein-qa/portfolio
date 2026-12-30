@@ -1,5 +1,5 @@
 /**
- * Single CSP source for the app (middleware). When PR B merges, remove duplicate CSP from `next.config` headers.
+ * Single CSP source for the app (middleware). Non-CSP headers live in lib/security/next-headers.mjs.
  * Includes Cloudflare Turnstile (comment form) frame/script/connect targets so both PRs can land safely.
  */
 export function buildContentSecurityPolicy(nonce: string, ga4Enabled: boolean): string {
