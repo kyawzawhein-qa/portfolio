@@ -1,5 +1,7 @@
 import { dailyVisitorHash, utcDayString } from "@/lib/analytics/hash";
-import { getAnalyticsClientIp } from "@/lib/analytics/request-ip";
+import { type AnalyticsIpOptions, getAnalyticsClientIp } from "@/lib/analytics/request-ip";
+import { dailyVisitorHashFromUserAgent } from "@/lib/analytics/hash";
+import { sanitizeUserAgent } from "@/lib/security/sanitize";
 import { prisma } from "@/lib/prisma";
 import { sanitizeForLog } from "@/lib/security/sanitize";
 
@@ -36,7 +38,10 @@ async function consumeDb(bucketKey: string, max: number): Promise<RateLimitResul
   return { ok: true };
 }
 
-export async function rateLimitAnalytics(headers: Headers): Promise<RateLimitResult> {
+export async function rateLimitAnalytics(
+  headers: Headers,
+  ipOptions: AnalyticsIpOptions = {}
+): Promise<RateLimitResult> {
   const salt = process.env.VISITOR_HASH_SALT;
   if (!salt) return { ok: true };
 
@@ -48,10 +53,11 @@ export async function rateLimitAnalytics(headers: Headers): Promise<RateLimitRes
     return globalResult;
   }
 
-  const ip = getAnalyticsClientIp(headers);
-  if (!ip) return { ok: true };
-
-  const key = dailyVisitorHash(ip, salt, utcDayString());
+  const ip = getAnalyticsClientIp(headers, ipOptions);
+  const day = utcDayString();
+  const key = ip
+    ? dailyVisitorHash(ip, salt, day)
+    : dailyVisitorHashFromUserAgent(sanitizeUserAgent(headers.get("user-agent")) ?? "unknown", salt, day);
   const ipResult = await consumeDb(key, MAX_PER_IP);
   if (!ipResult.ok && process.env.NODE_ENV !== "test") {
     console.warn(`analytics rate limit: scope=ip key=${sanitizeForLog(key.slice(0, 12))}`);
