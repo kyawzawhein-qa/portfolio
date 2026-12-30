@@ -5,6 +5,7 @@ import { deleteAdminPasskey, renameAdminPasskey } from "@/lib/webauthn-passkeys"
 import { clientIpFromRequest, handleAdminRouteError, jsonError } from "@/lib/admin-api";
 import { assertFreshReauth } from "@/lib/admin-reauth-request";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
+import { readAdminJsonBody } from "@/lib/admin-json-body";
 
 type Params = { params: { id: string } };
 
@@ -12,8 +13,8 @@ export async function PATCH(request: Request, { params }: Params) {
   try {
     assertValidMutationOrigin(request);
     await requireAdminApi();
-    assertFreshReauth();
-    const body = (await request.json()) as { deviceName?: string };
+    await assertFreshReauth();
+    const body = await readAdminJsonBody<{ deviceName?: string }>(request);
     const deviceName = (body.deviceName || "").trim();
     if (!deviceName) return jsonError("Name required", 400);
 
@@ -33,7 +34,7 @@ export async function DELETE(request: Request, { params }: Params) {
   try {
     assertValidMutationOrigin(request);
     await requireAdminApi();
-    assertFreshReauth();
+    await assertFreshReauth();
 
     const result = await deleteAdminPasskey(params.id);
     if (!result.ok) return jsonError(result.reason, 400);

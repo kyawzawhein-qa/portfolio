@@ -23,6 +23,11 @@ vi.mock("@simplewebauthn/server", async () => {
       authenticationInfo: {
         newCounter: 1
       }
+    })),
+    generateAuthenticationOptions: vi.fn(async (opts) => ({
+      challenge: "mock-challenge",
+      rpId: opts.rpID,
+      allowCredentials: opts.allowCredentials
     }))
   };
 });
@@ -69,6 +74,20 @@ describe("webauthn verify helpers", () => {
     }
   });
 
+  it("uses discoverable credentials for unauthenticated authentication options", async () => {
+    const { createAuthenticationOptions } = await import("@/lib/webauthn-service");
+    await prisma.adminPasskey.create({
+      data: {
+        credentialId: "leak-test-cred",
+        publicKey: "AQID",
+        counter: 0,
+        deviceName: "Device"
+      }
+    });
+    const options = await createAuthenticationOptions("bind", "authentication");
+    expect(options.allowCredentials).toEqual([]);
+  });
+
   it("verifies mocked authentication and bumps counter", async () => {
     const { createWebAuthnChallengeRecord } = await import("@/lib/webauthn-challenge");
     const { verifyAuthentication } = await import("@/lib/webauthn-service");
@@ -107,5 +126,46 @@ describe("webauthn verify helpers", () => {
     expect(result.ok).toBe(true);
     const updated = await prisma.adminPasskey.findUnique({ where: { id: passkey.id } });
     expect(updated?.counter).toBe(1n);
+  });
+
+  it("allows synced passkey authentication at counter 0", async () => {
+    const { verifyAuthenticationResponse } = await import("@simplewebauthn/server");
+    vi.mocked(verifyAuthenticationResponse).mockResolvedValueOnce({
+      verified: true,
+      authenticationInfo: { newCounter: 0 }
+    } as Awaited<ReturnType<typeof verifyAuthenticationResponse>>);
+
+    const { createWebAuthnChallengeRecord } = await import("@/lib/webauthn-challenge");
+    const { verifyAuthentication } = await import("@/lib/webauthn-service");
+
+    const credentialId = `mock-synced-${Date.now()}`;
+    const passkey = await prisma.adminPasskey.create({
+      data: {
+        credentialId,
+        publicKey: "AQID",
+        counter: 0,
+        deviceName: "Synced"
+      }
+    });
+
+    await createWebAuthnChallengeRecord({
+      challenge: "sync-challenge",
+      purpose: "authentication",
+      bindKey: "bind"
+    });
+
+    const clientDataJSON = Buffer.from(
+      JSON.stringify({ challenge: "sync-challenge", type: "webauthn.get" }),
+      "utf8"
+    ).toString("base64url");
+
+    const result = await verifyAuthentication(
+      "bind",
+      { id: credentialId, response: { clientDataJSON } },
+      "authentication"
+    );
+    expect(result.ok).toBe(true);
+    const updated = await prisma.adminPasskey.findUnique({ where: { id: passkey.id } });
+    expect(updated?.counter).toBe(0n);
   });
 });

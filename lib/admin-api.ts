@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getClientIpFromHeaders } from "@/lib/client-ip";
 import { CsrfOriginError } from "@/lib/admin-csrf";
+import { InvalidJsonBodyError } from "@/lib/admin-json-body";
 import { ForbiddenError, UnauthorizedError, httpStatusForAdminError } from "@/lib/requireAdmin";
 
 export function clientIpFromRequest(request: Request): string {
@@ -14,6 +15,7 @@ export function jsonError(message: string, status: number) {
 }
 
 export function handleAdminRouteError(err: unknown) {
+  if (err instanceof InvalidJsonBodyError) return jsonError(err.message, 400);
   if (err instanceof CsrfOriginError) return jsonError("Forbidden", 403);
   if (err instanceof UnauthorizedError) return jsonError("Unauthorized", 401);
   if (err instanceof ForbiddenError) return jsonError("Forbidden", 403);

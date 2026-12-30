@@ -20,6 +20,7 @@ import {
   listAdminPasskeys,
   updatePasskeyCounter
 } from "@/lib/webauthn-passkeys";
+import { sanitizePasskeyDeviceName } from "@/lib/admin-passkey-device";
 
 const adminUsername = process.env.ADMIN_EMAIL || "kyawzawhein";
 
@@ -117,7 +118,9 @@ export async function verifyRegistration(
     publicKey: isoBase64URL.fromBuffer(credential.publicKey),
     counter: credential.counter,
     transports,
-    deviceName: deviceName.trim() || `Passkey (${credentialDeviceType}${credentialBackedUp ? ", synced" : ""})`
+    deviceName: sanitizePasskeyDeviceName(
+      deviceName.trim() || `Passkey (${credentialDeviceType}${credentialBackedUp ? ", synced" : ""})`
+    )
   });
 
   return { ok: true, passkeyId: passkey.id };
@@ -131,12 +134,15 @@ export async function createAuthenticationOptions(
   const rp = getWebAuthnRpSettings()!;
 
   const passkeys = await listAdminPasskeys();
-  const allowCredentials = passkeys.map((p) => ({
-    id: p.credentialId,
-    transports: p.transports
-      ? (JSON.parse(p.transports) as AuthenticatorTransportFuture[])
-      : undefined
-  }));
+  const allowCredentials =
+    purpose === "authentication"
+      ? []
+      : passkeys.map((p) => ({
+          id: p.credentialId,
+          transports: p.transports
+            ? (JSON.parse(p.transports) as AuthenticatorTransportFuture[])
+            : undefined
+        }));
 
   const options = await generateAuthenticationOptions({
     rpID: rp.rpID,

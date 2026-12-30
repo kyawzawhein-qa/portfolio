@@ -7,18 +7,19 @@ import { clientIpFromRequest, handleAdminRouteError, jsonError } from "@/lib/adm
 import { requireAdminApi } from "@/lib/requireAdmin";
 import { assertFreshReauth } from "@/lib/admin-reauth-request";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
+import { readAdminJsonBody } from "@/lib/admin-json-body";
 
 export async function POST(request: Request) {
   try {
     assertValidMutationOrigin(request);
     await requireAdminApi();
-    assertFreshReauth();
+    await assertFreshReauth();
     if (!isWebAuthnPasskeyEnabled()) {
       return jsonError("Passkeys are not configured", 503);
     }
 
     const { bindKey } = resolveBindKeyFromCookies();
-    const body = (await request.json()) as { credential?: unknown; deviceName?: string };
+    const body = await readAdminJsonBody<{ credential?: unknown; deviceName?: string }>(request);
     if (!body.credential) return jsonError("Missing credential", 400);
 
     const verified = await verifyRegistration(bindKey, body.credential, body.deviceName || "Passkey");

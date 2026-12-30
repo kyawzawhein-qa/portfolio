@@ -2,22 +2,23 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { getNextAuthSecretOrThrow } from "@/lib/auth-secrets";
 import { REAUTH_MAX_AGE_MS } from "@/lib/webauthn-config";
 
-function signReauthTimestamp(ts: number, secret: string): string {
-  return createHmac("sha256", secret).update(`reauth:${ts}`).digest("base64url");
+function signReauthTimestamp(ts: number, bindKey: string, secret: string): string {
+  return createHmac("sha256", secret).update(`reauth:${bindKey}:${ts}`).digest("base64url");
 }
 
-export function createReauthCookieValue(env: NodeJS.ProcessEnv = process.env): string {
+export function createReauthCookieValue(bindKey: string, env: NodeJS.ProcessEnv = process.env): string {
   const secret = getNextAuthSecretOrThrow(env);
   const ts = Date.now();
-  const sig = signReauthTimestamp(ts, secret);
+  const sig = signReauthTimestamp(ts, bindKey, secret);
   return `${ts}.${sig}`;
 }
 
 export function parseReauthCookieValue(
   value: string | undefined,
+  bindKey: string,
   env: NodeJS.ProcessEnv = process.env
 ): { valid: boolean } {
-  if (!value) return { valid: false };
+  if (!value || !bindKey) return { valid: false };
   const parts = value.split(".");
   if (parts.length !== 2) return { valid: false };
   const ts = Number(parts[0]);
@@ -32,7 +33,7 @@ export function parseReauthCookieValue(
     return { valid: false };
   }
 
-  const expected = signReauthTimestamp(ts, secret);
+  const expected = signReauthTimestamp(ts, bindKey, secret);
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);

@@ -8,7 +8,8 @@ export type AdminAuditAction =
   | "passkey_rename"
   | "passkey_delete"
   | "password_login_toggle"
-  | "reauth_password";
+  | "reauth_password"
+  | "break_glass_password_login";
 
 function hashIp(ip: string): string {
   try {

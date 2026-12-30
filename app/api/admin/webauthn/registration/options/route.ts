@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     assertValidMutationOrigin(request);
     await requireAdminApi();
-    assertFreshReauth();
+    await assertFreshReauth();
     if (!isWebAuthnPasskeyEnabled()) {
       return jsonError("Passkeys are not configured", 503);
     }

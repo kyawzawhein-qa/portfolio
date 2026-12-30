@@ -12,6 +12,7 @@ import { isWebAuthnPasskeyEnabled } from "@/lib/webauthn-config";
 import { clientIpFromRequest, handleAdminRouteError, jsonError } from "@/lib/admin-api";
 import { assertFreshReauth } from "@/lib/admin-reauth-request";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
+import { readAdminJsonBody } from "@/lib/admin-json-body";
 
 export async function GET() {
   try {
@@ -34,9 +35,9 @@ export async function PATCH(request: Request) {
   try {
     assertValidMutationOrigin(request);
     await requireAdminApi();
-    assertFreshReauth();
+    await assertFreshReauth();
 
-    const body = (await request.json()) as { allowPasswordLogin?: boolean };
+    const body = await readAdminJsonBody<{ allowPasswordLogin?: boolean }>(request);
     if (typeof body.allowPasswordLogin !== "boolean") {
       return jsonError("allowPasswordLogin must be a boolean", 400);
     }

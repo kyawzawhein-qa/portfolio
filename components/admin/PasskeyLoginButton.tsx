@@ -30,6 +30,7 @@ export function PasskeyLoginButton({ adminEmail }: Props) {
         setError("Passkey sign-in failed. Try again or use your password.");
         return;
       }
+      await fetch("/api/admin/security/reauth/sync", { method: "POST", credentials: "same-origin" });
       router.push("/admin");
       router.refresh();
     } catch (err) {

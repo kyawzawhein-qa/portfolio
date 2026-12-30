@@ -40,13 +40,18 @@ export function assertValidMutationOrigin(
   }
 
   const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+  if (!origin && !referer) {
+    throw new CsrfOriginError();
+  }
+
   if (origin) {
     if (!allowed.has(origin)) throw new CsrfOriginError();
     return;
   }
 
-  const fromReferer = originFromReferer(request.headers.get("referer"));
-  if (fromReferer && !allowed.has(fromReferer)) {
+  const fromReferer = originFromReferer(referer);
+  if (!fromReferer || !allowed.has(fromReferer)) {
     throw new CsrfOriginError();
   }
 }

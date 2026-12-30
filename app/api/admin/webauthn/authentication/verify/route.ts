@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { assertValidMutationOrigin } from "@/lib/admin-csrf";
 import { resolveBindKeyFromCookies } from "@/lib/webauthn-bind";
-import { isWebAuthnPasskeyEnabled, WEBAUTHN_REAUTH_COOKIE } from "@/lib/webauthn-config";
+import { isWebAuthnPasskeyEnabled } from "@/lib/webauthn-config";
 import { verifyAuthentication } from "@/lib/webauthn-service";
 import { clientIpFromRequest, handleAdminRouteError, jsonError } from "@/lib/admin-api";
 import {
@@ -12,7 +12,7 @@ import {
 import { getNextAuthSecretOrThrow } from "@/lib/auth-secrets";
 import { issuePasskeyLoginToken } from "@/lib/passkey-login-token";
 import { writeAdminAuditLog } from "@/lib/admin-audit";
-import { createReauthCookieValue, reauthCookieOptions } from "@/lib/admin-reauth";
+import { readAdminJsonBody } from "@/lib/admin-json-body";
 
 function throttlePepper(): string {
   try {
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     }
 
     const { bindKey } = resolveBindKeyFromCookies();
-    const body = (await request.json()) as { credential?: unknown };
+    const body = await readAdminJsonBody<{ credential?: unknown }>(request);
     if (!body.credential) return jsonError("Missing credential", 400);
 
     const verified = await verifyAuthentication(bindKey, body.credential, "authentication");
@@ -53,9 +53,7 @@ export async function POST(request: Request) {
       clientIp: ip
     });
 
-    const res = NextResponse.json({ loginToken });
-    res.cookies.set(WEBAUTHN_REAUTH_COOKIE, createReauthCookieValue(), reauthCookieOptions());
-    return res;
+    return NextResponse.json({ loginToken });
   } catch (err) {
     return handleAdminRouteError(err);
   }

@@ -15,8 +15,11 @@ import {
 import { getClientIpFromHeaders } from "@/lib/client-ip";
 import { consumePasskeyLoginToken } from "@/lib/passkey-login-token";
 import { isPasswordLoginAllowed } from "@/lib/admin-security-settings";
+import { auditBreakGlassPasswordLoginIfNeeded } from "@/lib/admin-break-glass-audit";
 
-const adminUsername = process.env.ADMIN_EMAIL || "kyawzawhein";
+function adminUsername(env: NodeJS.ProcessEnv = process.env): string {
+  return env.ADMIN_EMAIL || "kyawzawhein";
+}
 function getThrottlePepper(): string {
   try {
     return getNextAuthSecretOrThrow();
@@ -72,7 +75,7 @@ export const authOptions: NextAuthOptions = {
             return null;
           }
           await clearAdminLoginFailures(ip, getThrottlePepper());
-          return { id: "admin", email: adminUsername, name: "Admin" };
+          return { id: "admin", email: adminUsername(), name: "Admin" };
         }
 
         if (!(await isPasswordLoginAllowed())) {
@@ -85,15 +88,17 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const okUsername = credentials.email === adminUsername;
+        const okUsername = credentials.email === adminUsername();
         const okPassword = await verifyAdminPassword(credentials.password);
         if (!okUsername || !okPassword) {
           await recordAdminLoginFailure(ip, getThrottlePepper());
           return null;
         }
 
+        await auditBreakGlassPasswordLoginIfNeeded(ip);
+
         await clearAdminLoginFailures(ip, getThrottlePepper());
-        return { id: "admin", email: adminUsername, name: "Admin" };
+        return { id: "admin", email: adminUsername(), name: "Admin" };
       }
     })
   ],

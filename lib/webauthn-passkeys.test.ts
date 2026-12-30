@@ -3,8 +3,10 @@ import { prisma } from "@/lib/prisma";
 import {
   createAdminPasskey,
   deleteAdminPasskey,
+  isPasskeyCounterReplay,
   updatePasskeyCounter
 } from "@/lib/webauthn-passkeys";
+import { setAllowPasswordLogin } from "@/lib/admin-security-settings";
 
 describe("admin passkey persistence", () => {
   async function resetPasskeyTestFixture() {
@@ -28,20 +30,47 @@ describe("admin passkey persistence", () => {
   beforeEach(resetPasskeyTestFixture);
   afterEach(restoreDefaultsForSharedDb);
 
-  it("rejects signature counter regression (cloned authenticator)", async () => {
+  describe("isPasskeyCounterReplay", () => {
+    it("allows 0->0 synced passkeys", () => {
+      expect(isPasskeyCounterReplay(0n, 0)).toBe(false);
+    });
+    it("rejects 5->5", () => {
+      expect(isPasskeyCounterReplay(5n, 5)).toBe(true);
+    });
+    it("rejects 5->3", () => {
+      expect(isPasskeyCounterReplay(5n, 3)).toBe(true);
+    });
+    it("allows 0->1", () => {
+      expect(isPasskeyCounterReplay(0n, 1)).toBe(false);
+    });
+  });
+
+  it("accepts repeated 0->0 counter updates (synced authenticator)", async () => {
+    const row = await createAdminPasskey({
+      credentialId: "cred-synced",
+      publicKey: "cHVibGlj",
+      counter: 0,
+      deviceName: "iCloud Keychain"
+    });
+
+    expect((await updatePasskeyCounter(row.id, 0)).ok).toBe(true);
+    expect((await updatePasskeyCounter(row.id, 0)).ok).toBe(true);
+  });
+
+  it("rejects signature counter replay when counter is non-zero", async () => {
     const row = await createAdminPasskey({
       credentialId: "cred-1",
       publicKey: "cHVibGlj",
-      counter: 3,
+      counter: 5,
       deviceName: "Test"
     });
 
-    const ok = await updatePasskeyCounter(row.id, 4);
+    const ok = await updatePasskeyCounter(row.id, 6);
     expect(ok.ok).toBe(true);
 
-    const bad = await updatePasskeyCounter(row.id, 4);
-    expect(bad.ok).toBe(false);
-    if (!bad.ok) expect(bad.reason).toBe("counter_regression");
+    const replay = await updatePasskeyCounter(row.id, 6);
+    expect(replay.ok).toBe(false);
+    if (!replay.ok) expect(replay.reason).toBe("counter_regression");
   });
 
   it("blocks deleting the last passkey when password login is disabled", async () => {
@@ -69,5 +98,28 @@ describe("admin passkey persistence", () => {
     });
     const result = await deleteAdminPasskey(row.id);
     expect(result.ok).toBe(true);
+  });
+
+  it("concurrent deletes cannot leave zero passkeys with password login off", async () => {
+    const a = await createAdminPasskey({
+      credentialId: "cred-a",
+      publicKey: "cHVibGlj",
+      counter: 0,
+      deviceName: "A"
+    });
+    const b = await createAdminPasskey({
+      credentialId: "cred-b",
+      publicKey: "cHVibGlj",
+      counter: 0,
+      deviceName: "B"
+    });
+    const toggle = await setAllowPasswordLogin(false);
+    expect(toggle.ok).toBe(true);
+
+    await Promise.all([deleteAdminPasskey(a.id), deleteAdminPasskey(b.id)]);
+    const settings = await prisma.adminSecuritySetting.findUnique({ where: { id: 1 } });
+    if (settings?.allowPasswordLogin === false) {
+      expect(await prisma.adminPasskey.count()).toBeGreaterThan(0);
+    }
   });
 });

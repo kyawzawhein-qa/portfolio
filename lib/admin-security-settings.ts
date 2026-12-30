@@ -30,16 +30,31 @@ export async function canDisablePasswordLogin(): Promise<boolean> {
 }
 
 export async function setAllowPasswordLogin(allow: boolean): Promise<{ ok: true } | { ok: false; reason: string }> {
-  if (!allow) {
-    const count = await countAdminPasskeys();
-    if (count < 1) {
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (!allow) {
+        const count = await tx.adminPasskey.count();
+        if (count < 1) {
+          throw new Error("NO_PASSKEY_FOR_TOGGLE");
+        }
+      }
+      await tx.adminSecuritySetting.upsert({
+        where: { id: SETTINGS_ID },
+        create: { id: SETTINGS_ID, allowPasswordLogin: allow },
+        update: { allowPasswordLogin: allow }
+      });
+      if (!allow) {
+        const after = await tx.adminPasskey.count();
+        if (after < 1) {
+          throw new Error("NO_PASSKEY_FOR_TOGGLE");
+        }
+      }
+    }, { isolationLevel: "Serializable" });
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof Error && err.message === "NO_PASSKEY_FOR_TOGGLE") {
       return { ok: false, reason: "Register at least one passkey before disabling password login." };
     }
+    throw err;
   }
-  await prisma.adminSecuritySetting.upsert({
-    where: { id: SETTINGS_ID },
-    create: { id: SETTINGS_ID, allowPasswordLogin: allow },
-    update: { allowPasswordLogin: allow }
-  });
-  return { ok: true };
 }
