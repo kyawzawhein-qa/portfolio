@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
 import { Space_Grotesk, IBM_Plex_Sans } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import VisitorRecorder from "@/components/VisitorRecorder";
@@ -23,8 +24,6 @@ const body = IBM_Plex_Sans({
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "https://kyawzawhein.com";
-
-const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -66,24 +65,13 @@ export const metadata: Metadata = {
   }
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Kyaw Zaw Hein",
-  jobTitle: "QA Engineer",
-  url: siteUrl,
-  email: "kyawzaw.hein.qa@gmail.com",
-  sameAs: ["https://linkedin.com/in/kyawzawhein", "https://github.com/kyawzawhein"]
-};
-
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const visitorCount = await getUniqueVisitorCount();
 
   return (
     <html lang="en" className={`dark ${display.variable} ${body.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-background bg-gradient-to-b from-slate-50 via-white to-slate-100 font-sans antialiased dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
         <main className="mx-auto max-w-6xl px-4 py-10 md:px-8">
           <SiteHeader visitorCount={visitorCount} />
           {children}

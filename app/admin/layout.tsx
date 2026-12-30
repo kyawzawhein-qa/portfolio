@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/requireAdmin";
 import { SignOutButton } from "@/components/admin/SignOutButton";
-import { FileText, LayoutDashboard } from "lucide-react";
+import { FileText, LayoutDashboard, MessageSquare } from "lucide-react";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
@@ -23,6 +23,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           >
             <FileText className="h-4 w-4" />
             Blog
+          </Link>
+          <Link
+            href="/admin/blog/comments"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-slate-200 hover:border-cyan-500/40"
+          >
+            <MessageSquare className="h-4 w-4" />
+            Comments
           </Link>
         </nav>
         <SignOutButton />
