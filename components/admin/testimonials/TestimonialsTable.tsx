@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { adminDangerBtn, adminField, adminGhostBtn, adminPanel, adminPrimaryBtn } from "@/lib/admin-ui";
 import { Trash2 } from "lucide-react";
 
 interface Testimonial {
@@ -22,28 +23,28 @@ interface TestimonialsTableProps {
 
 export function TestimonialsTable({ testimonials, onEdit, onDelete }: TestimonialsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-800">
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-800 bg-slate-950/50">
-            <th className="px-4 py-3 text-left font-semibold text-slate-300">Name</th>
-            <th className="px-4 py-3 text-left font-semibold text-slate-300">Company</th>
-            <th className="px-4 py-3 text-left font-semibold text-slate-300">Rating</th>
-            <th className="px-4 py-3 text-left font-semibold text-slate-300">Actions</th>
+          <tr className="border-b border-border bg-muted/50">
+            <th className="px-4 py-3 text-left font-semibold text-foreground/85">Name</th>
+            <th className="px-4 py-3 text-left font-semibold text-foreground/85">Company</th>
+            <th className="px-4 py-3 text-left font-semibold text-foreground/85">Rating</th>
+            <th className="px-4 py-3 text-left font-semibold text-foreground/85">Actions</th>
           </tr>
         </thead>
         <tbody>
           {testimonials.length === 0 ? (
             <tr>
-              <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+              <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
                 No testimonials yet. Add one to showcase client feedback.
               </td>
             </tr>
           ) : (
             testimonials.map((testimonial) => (
-              <tr key={testimonial.id} className="border-b border-slate-800/50 hover:bg-slate-950/30">
-                <td className="px-4 py-3 font-medium text-white">{testimonial.name}</td>
-                <td className="px-4 py-3 text-slate-400">{testimonial.company || "—"}</td>
+              <tr key={testimonial.id} className="border-b border-border/50 hover:bg-muted/30">
+                <td className="px-4 py-3 font-medium text-foreground">{testimonial.name}</td>
+                <td className="px-4 py-3 text-muted-foreground">{testimonial.company || "—"}</td>
                 <td className="px-4 py-3">
                   <span className="text-amber-400">
                     {"⭐".repeat(testimonial.rating || 5)}
@@ -53,13 +54,13 @@ export function TestimonialsTable({ testimonials, onEdit, onDelete }: Testimonia
                   <div className="flex gap-2">
                     <button
                       onClick={() => onEdit(testimonial)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 px-3 py-1.5 text-xs text-cyan-300 hover:bg-cyan-500/10"
+                      className="inline-flex items-center gap-1 rounded-lg border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent/10"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => onDelete(testimonial.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/10"
+                      className={`${adminDangerBtn} px-3 py-1.5 text-xs`}
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -89,11 +90,11 @@ export function TestimonialForm({ testimonial, onSubmit, onCancel, isLoading = f
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+    <form onSubmit={handleSubmit} className={`space-y-4 ${adminPanel}`}>
       {testimonial && <input type="hidden" name="id" value={testimonial.id} />}
 
       <div>
-        <label className="block text-sm font-medium text-slate-300 mb-1">
+        <label className="block text-sm font-medium text-foreground/85 mb-1">
           Name *
         </label>
         <input
@@ -101,38 +102,38 @@ export function TestimonialForm({ testimonial, onSubmit, onCancel, isLoading = f
           defaultValue={testimonial?.name || ""}
           required
           placeholder="e.g., John Doe"
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+          className={adminField}
         />
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">
+          <label className="block text-sm font-medium text-foreground/85 mb-1">
             Role
           </label>
           <input
             name="role"
             defaultValue={testimonial?.role || ""}
             placeholder="e.g., Product Manager"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+            className={adminField}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">
+          <label className="block text-sm font-medium text-foreground/85 mb-1">
             Company
           </label>
           <input
             name="company"
             defaultValue={testimonial?.company || ""}
             placeholder="e.g., Acme Corp"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+            className={adminField}
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-300 mb-1">
+        <label className="block text-sm font-medium text-foreground/85 mb-1">
           Testimonial Content *
         </label>
         <textarea
@@ -141,13 +142,13 @@ export function TestimonialForm({ testimonial, onSubmit, onCancel, isLoading = f
           required
           placeholder="What did they say about you?"
           rows={4}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+          className={adminField}
         />
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">
+          <label className="block text-sm font-medium text-foreground/85 mb-1">
             Rating (1-5)
           </label>
           <input
@@ -156,32 +157,32 @@ export function TestimonialForm({ testimonial, onSubmit, onCancel, isLoading = f
             min="1"
             max="5"
             defaultValue={testimonial?.rating || 5}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">
+          <label className="block text-sm font-medium text-foreground/85 mb-1">
             Image URL
           </label>
           <input
             name="imageUrl"
             defaultValue={testimonial?.imageUrl || ""}
             placeholder="/uploads/testimonial.jpg"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+            className={adminField}
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-300 mb-1">
+        <label className="block text-sm font-medium text-foreground/85 mb-1">
           Order
         </label>
         <input
           name="order"
           type="number"
           defaultValue={testimonial?.order || 99}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
+          className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
         />
       </div>
 
@@ -189,14 +190,14 @@ export function TestimonialForm({ testimonial, onSubmit, onCancel, isLoading = f
         <button
           type="submit"
           disabled={isLoading}
-          className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+          className={`${adminPrimaryBtn} disabled:opacity-50`}
         >
           {testimonial ? "Update Testimonial" : "Create Testimonial"}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800"
+          className={adminGhostBtn}
         >
           Cancel
         </button>

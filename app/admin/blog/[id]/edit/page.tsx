@@ -18,8 +18,8 @@ export default async function AdminBlogEditPage({ params }: PageProps) {
     <div className="space-y-6">
       <header className="glass-card flex flex-col gap-4 p-6 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Edit post</h1>
-          <p className="mt-1 text-sm text-slate-400">{post.title}</p>
+          <h1 className="text-2xl font-semibold text-foreground">Edit post</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{post.title}</p>
         </div>
         <DeleteBlogPostButton postId={post.id!} title={post.title} />
       </header>
