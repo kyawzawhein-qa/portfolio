@@ -16,8 +16,17 @@ public/uploads/blog/*
 !public/uploads/blog/.gitkeep
 /blob-report/
 /playwright/.cache/
+<<<<<<< HEAD
 
+=======
+*.db
+prisma/prisma/
+>>>>>>> origin/qa
 prisma/ci.db
 prisma/e2e.db
 prisma/e2e.db-journal
 prisma/ci.db-journal
+<<<<<<< HEAD
+=======
+tsconfig.tsbuildinfo
+>>>>>>> origin/qa

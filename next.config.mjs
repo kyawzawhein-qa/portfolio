@@ -1,8 +1,14 @@
+import { buildNextSecurityHeaderRoutes } from "./lib/security/next-headers.mjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
     instrumentationHook: true
   },
+<<<<<<< HEAD
+=======
+  headers: buildNextSecurityHeaderRoutes(),
+>>>>>>> origin/qa
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
