@@ -13,8 +13,13 @@ import {
   recordAdminLoginFailure
 } from "@/lib/admin-login-throttle";
 import { getClientIpFromHeaders } from "@/lib/client-ip";
+import { consumePasskeyLoginToken } from "@/lib/passkey-login-token";
+import { isPasswordLoginAllowed } from "@/lib/admin-security-settings";
+import { auditBreakGlassPasswordLoginIfNeeded } from "@/lib/admin-break-glass-audit";
 
-const adminUsername = process.env.ADMIN_EMAIL || "kyawzawhein";
+function adminUsername(env: NodeJS.ProcessEnv = process.env): string {
+  return env.ADMIN_EMAIL || "kyawzawhein";
+}
 function getThrottlePepper(): string {
   try {
     return getNextAuthSecretOrThrow();
@@ -48,7 +53,8 @@ export const authOptions: NextAuthOptions = {
       name: "Credentials",
       credentials: {
         email: { label: "Username", type: "text" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
+        passkeyLoginToken: { label: "Passkey login token", type: "text" }
       },
       async authorize(credentials, req) {
         if (!isAdminAuthEnabled()) {
@@ -61,20 +67,38 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        const passkeyToken = (credentials?.passkeyLoginToken || "").trim();
+        if (passkeyToken) {
+          const consumed = await consumePasskeyLoginToken(passkeyToken);
+          if (!consumed) {
+            await recordAdminLoginFailure(ip, getThrottlePepper());
+            return null;
+          }
+          await clearAdminLoginFailures(ip, getThrottlePepper());
+          return { id: "admin", email: adminUsername(), name: "Admin" };
+        }
+
+        if (!(await isPasswordLoginAllowed())) {
+          await recordAdminLoginFailure(ip, getThrottlePepper());
+          return null;
+        }
+
         if (!credentials?.email || !credentials.password) {
           await recordAdminLoginFailure(ip, getThrottlePepper());
           return null;
         }
 
-        const okUsername = credentials.email === adminUsername;
+        const okUsername = credentials.email === adminUsername();
         const okPassword = await verifyAdminPassword(credentials.password);
         if (!okUsername || !okPassword) {
           await recordAdminLoginFailure(ip, getThrottlePepper());
           return null;
         }
 
+        await auditBreakGlassPasswordLoginIfNeeded(ip);
+
         await clearAdminLoginFailures(ip, getThrottlePepper());
-        return { id: "admin", email: adminUsername, name: "Admin" };
+        return { id: "admin", email: adminUsername(), name: "Admin" };
       }
     })
   ],

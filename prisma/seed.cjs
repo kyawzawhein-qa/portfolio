@@ -259,6 +259,17 @@ async function main() {
       ]
     });
 
+    const isCi = process.env.CI === "true" || process.env.CI === "1";
+    if (isCi) {
+      await prisma.adminPasskey.deleteMany();
+      await prisma.adminLoginThrottle.deleteMany();
+    }
+    await prisma.adminSecuritySetting.upsert({
+      where: { id: 1 },
+      create: { id: 1, allowPasswordLogin: true },
+      update: isCi ? { allowPasswordLogin: true } : {}
+    });
+
     console.log("Database seeded successfully!");
   } catch (error) {
     console.error("Error seeding database:", error);

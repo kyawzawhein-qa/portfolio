@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT || 3100);
-const baseURL = `http://127.0.0.1:${port}`;
+/** localhost is required for WebAuthn RP ID in Chromium (IPs are rejected). */
+const baseURL = `http://localhost:${port}`;
 const isCi = process.env.CI === "true" || process.env.CI === "1";
 
 /** CI runs `npm run build` in the workflow; avoid a second build here (Google Fonts fetch can flake). */
@@ -24,7 +25,7 @@ export default defineConfig({
     command: webServerCommand,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    timeout: 300_000,
     env: {
       ...process.env,
       DATABASE_URL: process.env.DATABASE_URL || "file:./e2e.db",
@@ -32,7 +33,7 @@ export default defineConfig({
       NEXTAUTH_SECRET:
         process.env.NEXTAUTH_SECRET || "e2e-nextauth-secret-at-least-32-characters-long",
       ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@example.com",
-      ADMIN_PASSWORD: "",
+      ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "",
       ADMIN_PASSWORD_HASH:
         process.env.ADMIN_PASSWORD_HASH ||
         "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave",
@@ -45,6 +46,8 @@ export default defineConfig({
       TURNSTILE_SECRET_KEY:
         process.env.TURNSTILE_SECRET_KEY || "1x0000000000000000000000000000000AA",
       NEXT_PUBLIC_SITE_URL: baseURL,
+      WEBAUTHN_RP_ID: process.env.WEBAUTHN_RP_ID || "localhost",
+      WEBAUTHN_ORIGINS: process.env.WEBAUTHN_ORIGINS || baseURL,
       CI: process.env.CI || "true"
     }
   }

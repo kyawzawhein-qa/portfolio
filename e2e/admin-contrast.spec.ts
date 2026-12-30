@@ -3,8 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
 import path from "node:path";
 
-const adminUser = process.env.ADMIN_EMAIL || "admin@example.com";
-const adminPass = process.env.ADMIN_PASSWORD || "changeme";
+import { getPlaywrightAdminPassword, loginAsAdmin } from "./helpers/admin-login";
 
 const artifactsDir = "/opt/cursor/artifacts";
 
@@ -13,14 +12,6 @@ async function setTheme(page: import("@playwright/test").Page, theme: "light" | 
     document.documentElement.classList.toggle("dark", mode === "dark");
     window.localStorage.setItem("theme", mode);
   }, theme);
-}
-
-async function adminLogin(page: import("@playwright/test").Page) {
-  await page.goto("/login");
-  await page.locator("#email").fill(adminUser);
-  await page.locator("#password").fill(adminPass);
-  await page.getByRole("button", { name: /sign in/i }).click();
-  await expect(page).toHaveURL(/\/admin/, { timeout: 15_000 });
 }
 
 async function assertColorContrast(page: import("@playwright/test").Page, scope: string) {
@@ -53,10 +44,16 @@ test.describe("admin color contrast", () => {
 
     test(`${theme} mode: authenticated admin routes meet contrast`, async ({ page }) => {
       test.setTimeout(120_000);
-      await adminLogin(page);
+      await loginAsAdmin(page);
       await setTheme(page, theme);
 
-      const routes = ["/admin", "/admin/blog", "/admin/blog/comments", "/admin/analytics"] as const;
+      const routes = [
+        "/admin",
+        "/admin/blog",
+        "/admin/blog/comments",
+        "/admin/analytics",
+        "/admin/security"
+      ] as const;
       for (const route of routes) {
         await page.goto(route);
         await page.waitForLoadState("networkidle");

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/requireAdmin";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { adminNavLink } from "@/lib/admin-ui";
-import { BarChart3, FileText, LayoutDashboard, MessageSquare } from "lucide-react";
+import { BarChart3, FileText, LayoutDashboard, MessageSquare, Shield } from "lucide-react";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
@@ -26,6 +26,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/analytics" className={adminNavLink}>
             <BarChart3 className="h-4 w-4" />
             Analytics
+          </Link>
+          <Link href="/admin/security" className={adminNavLink}>
+            <Shield className="h-4 w-4" />
+            Security
           </Link>
         </nav>
         <SignOutButton />

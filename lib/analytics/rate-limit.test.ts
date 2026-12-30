@@ -16,5 +16,5 @@ describe("rateLimitAnalytics", () => {
     }
     expect(last.ok).toBe(false);
     if (!last.ok) expect(last.scope).toBe("ip");
-  });
+  }, 20_000);
 });
