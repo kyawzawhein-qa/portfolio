@@ -2,6 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT || 3100);
 const baseURL = `http://127.0.0.1:${port}`;
+const isCi = process.env.CI === "true" || process.env.CI === "1";
+
+/** CI runs `npm run build` in the workflow; avoid a second build here (Google Fonts fetch can flake). */
+const webServerCommand = isCi
+  ? `npx next start -p ${port}`
+  : `npx prisma migrate deploy && npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -15,7 +21,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx prisma migrate deploy && npx prisma db push && npm run prisma:seed && npm run build && npx next start -p ${port}`,
+    command: webServerCommand,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
