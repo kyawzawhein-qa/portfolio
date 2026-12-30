@@ -5,7 +5,11 @@ import Script from "next/script";
 import { Space_Grotesk, IBM_Plex_Sans } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import VisitorRecorder from "@/components/VisitorRecorder";
+import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
+import ConsentBanner from "@/components/analytics/ConsentBanner";
+import { readGa4PublicConfig } from "@/lib/analytics/ga4";
 import { getUniqueVisitorCount } from "@/lib/visitors";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -65,18 +69,37 @@ export const metadata: Metadata = {
   }
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Kyaw Zaw Hein",
+  jobTitle: "QA Engineer",
+  url: siteUrl,
+  email: "kyawzaw.hein.qa@gmail.com",
+  sameAs: ["https://linkedin.com/in/kyawzawhein", "https://github.com/kyawzawhein"]
+};
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const visitorCount = await getUniqueVisitorCount();
+  const ga4Public = readGa4PublicConfig();
+  const nonce = headers().get("x-nonce") ?? undefined;
 
   return (
     <html lang="en" className={`dark ${display.variable} ${body.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-background bg-gradient-to-b from-slate-50 via-white to-slate-100 font-sans antialiased dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <Script src="/theme-init.js" strategy="beforeInteractive" />
+        <script
+          nonce={nonce}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <main className="mx-auto max-w-6xl px-4 py-10 md:px-8">
           <SiteHeader visitorCount={visitorCount} />
           {children}
         </main>
         <VisitorRecorder />
+        <AnalyticsTracker />
+        {ga4Public ? <ConsentBanner measurementId={ga4Public.measurementId} /> : null}
       </body>
     </html>
   );
