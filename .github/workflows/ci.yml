@@ -71,4 +71,6 @@ jobs:
           exit 1
 
       - name: E2E tests
-        run: npm run test:e2e
+        run: |
+          npm run prisma:seed
+          npm run test:e2e

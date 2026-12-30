@@ -1,16 +1,19 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { setAllowPasswordLogin } from "@/lib/admin-security-settings";
 
 describe("password login toggle guard", () => {
-  beforeEach(async () => {
+  async function resetAdminSecurityDefaults() {
     await prisma.adminPasskey.deleteMany();
     await prisma.adminSecuritySetting.upsert({
       where: { id: 1 },
       create: { id: 1, allowPasswordLogin: true },
       update: { allowPasswordLogin: true }
     });
-  });
+  }
+
+  beforeEach(resetAdminSecurityDefaults);
+  afterEach(resetAdminSecurityDefaults);
 
   it("cannot disable password login without a registered passkey", async () => {
     const result = await setAllowPasswordLogin(false);

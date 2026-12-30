@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   createAdminPasskey,
@@ -7,14 +7,26 @@ import {
 } from "@/lib/webauthn-passkeys";
 
 describe("admin passkey persistence", () => {
-  beforeEach(async () => {
+  async function resetPasskeyTestFixture() {
     await prisma.adminPasskey.deleteMany();
     await prisma.adminSecuritySetting.upsert({
       where: { id: 1 },
       create: { id: 1, allowPasswordLogin: false },
       update: { allowPasswordLogin: false }
     });
-  });
+  }
+
+  async function restoreDefaultsForSharedDb() {
+    await prisma.adminPasskey.deleteMany();
+    await prisma.adminSecuritySetting.upsert({
+      where: { id: 1 },
+      create: { id: 1, allowPasswordLogin: true },
+      update: { allowPasswordLogin: true }
+    });
+  }
+
+  beforeEach(resetPasskeyTestFixture);
+  afterEach(restoreDefaultsForSharedDb);
 
   it("rejects signature counter regression (cloned authenticator)", async () => {
     const row = await createAdminPasskey({
