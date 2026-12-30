@@ -8,6 +8,7 @@ import { createBlogPost, setBlogPostDraft, updateBlogPost } from "@/app/api/acti
 import { slugifyTitle } from "@/lib/blog-slug";
 import { BlogCoverImageField } from "@/components/admin/blog/BlogCoverImageField";
 import { uploadBlogImageFile } from "@/lib/blog-images/client-upload";
+import { adminField, adminGhostBtn, adminPrimaryBtn } from "@/lib/admin-ui";
 import { Eye, FilePenLine, ImagePlus, Loader2, Save, Send } from "lucide-react";
 
 export type BlogEditorInitial = {
@@ -135,56 +136,58 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
   return (
     <div className="space-y-6">
       {error ? (
-        <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-100">{error}</p>
+        <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-800 dark:text-red-200">
+          {error}
+        </p>
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="text-slate-400">Title</span>
+          <span className="text-muted-foreground">Title</span>
           <input
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
+            className={adminField}
             placeholder="Post title"
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="text-slate-400">Slug</span>
+          <span className="text-muted-foreground">Slug</span>
           <input
             value={slug}
             onChange={(e) => {
               setSlugTouched(true);
               setSlug(e.target.value);
             }}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-sm text-cyan-100"
+            className={`${adminField} font-mono text-accent`}
             placeholder={suggestedSlug || "my-post-slug"}
           />
         </label>
         <label className="block space-y-1 text-sm md:col-span-2">
-          <span className="text-slate-400">Description</span>
+          <span className="text-muted-foreground">Description</span>
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
+            className={adminField}
             placeholder="Short summary for listings and SEO"
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="text-slate-400">Date</span>
+          <span className="text-muted-foreground">Date</span>
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
+            className={adminField}
           />
         </label>
-        <div className="flex items-end gap-2 text-sm text-slate-400">
+        <div className="flex items-end gap-2 text-sm text-muted-foreground">
           Status:{" "}
           <span
             className={
               draft
-                ? "rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-200"
-                : "rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-200"
+                ? "rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-800 dark:text-amber-200"
+                : "rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-800 dark:text-emerald-200"
             }
           >
             {draft ? "Draft" : "Published"}
@@ -202,7 +205,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
         <button
           type="button"
           onClick={() => setPreview((p) => !p)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/40"
+          className={adminGhostBtn}
         >
           <Eye className="h-4 w-4" />
           {preview ? "Hide preview" : "Show preview"}
@@ -212,7 +215,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
             type="button"
             disabled={isPending}
             onClick={togglePublish}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/40 disabled:opacity-50"
+            className={`${adminGhostBtn} disabled:opacity-50`}
           >
             <Send className="h-4 w-4" />
             {draft ? "Publish" : "Unpublish (draft)"}
@@ -222,7 +225,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
           type="button"
           disabled={isPending}
           onClick={() => submit(true)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/40 disabled:opacity-50"
+          className={`${adminGhostBtn} disabled:opacity-50`}
         >
           {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save draft
@@ -231,7 +234,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
           type="button"
           disabled={isPending}
           onClick={() => submit(false)}
-          className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+          className={`${adminPrimaryBtn} disabled:opacity-50`}
         >
           {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FilePenLine className="h-4 w-4" />}
           Save & publish
@@ -239,7 +242,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
         {initial.id && !draft ? (
           <Link
             href={`/blog/${slug}`}
-            className="ml-auto text-sm text-cyan-300 hover:text-cyan-200"
+            className="ml-auto text-sm text-accent hover:text-accent/80"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -251,7 +254,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
       <div className={`grid gap-4 ${preview ? "lg:grid-cols-2" : ""}`}>
         <div className="block space-y-1 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-slate-400">Markdown body</span>
+            <span className="text-muted-foreground">Markdown body</span>
             <div className="flex items-center gap-2">
               <input
                 ref={inlineInputRef}
@@ -267,7 +270,7 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
                 type="button"
                 disabled={inlineUploading || isPending}
                 onClick={() => inlineInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-cyan-500/40 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs text-foreground hover:border-accent/50 disabled:opacity-50"
               >
                 {inlineUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
                 Insert image
@@ -279,13 +282,13 @@ export function BlogEditor({ mode, initial }: BlogEditorProps) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={preview ? 24 : 28}
-            className="min-h-[320px] w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100"
+            className={`${adminField} min-h-[320px] font-mono`}
             placeholder="Write in Markdown…"
           />
         </div>
         {preview ? (
-          <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Live preview</p>
+          <div className="rounded-lg border border-border bg-muted/70 p-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Live preview</p>
             <BlogMarkdown content={content || "_Nothing to preview yet._"} />
           </div>
         ) : null}
