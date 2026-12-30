@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { adminField, adminPrimaryBtn } from "@/lib/admin-ui";
 
 export function LoginForm() {
   const router = useRouter();
@@ -40,11 +41,11 @@ export function LoginForm() {
       className="glass-card mx-auto w-full max-w-md space-y-4 p-6"
     >
       <h1 className="text-xl font-semibold">Admin Login</h1>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-muted-foreground">
         Login to manage portfolio content.
       </p>
       <div className="space-y-2">
-        <label className="text-sm text-slate-300" htmlFor="email">
+        <label className="text-sm text-foreground/85" htmlFor="email">
         Username
         </label>
         <input
@@ -52,27 +53,17 @@ export function LoginForm() {
           name="email"
           type="text"
           required
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none ring-cyan-400 focus:ring"
+          className={adminField}
         />
       </div>
       <div className="space-y-2">
-        <label className="text-sm text-slate-300" htmlFor="password">
+        <label className="text-sm text-foreground/85" htmlFor="password">
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none ring-cyan-400 focus:ring"
-        />
+        <input id="password" name="password" type="password" required className={adminField} />
       </div>
-      {error ? <p className="text-sm text-rose-400">{error}</p> : null}
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+      <button type="submit" disabled={loading} className={`w-full ${adminPrimaryBtn}`}>
         {loading ? "Signing in..." : "Sign In"}
       </button>
     </form>

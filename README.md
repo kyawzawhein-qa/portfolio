@@ -69,8 +69,8 @@ Other scripts: `npm run build`, `npm run start`, `npm run lint`, `npm run test`,
 | `NEXTAUTH_URL` | App URL for NextAuth |
 | `NEXTAUTH_SECRET` | Session signing secret |
 | `ADMIN_EMAIL` | Admin username at login |
-| `ADMIN_PASSWORD` | Plain password when hash is unset |
-| `ADMIN_PASSWORD_HASH` | Optional bcrypt hash |
+| `ADMIN_PASSWORD` | Local dev only when hash is unset (never use placeholders) |
+| `ADMIN_PASSWORD_HASH` | **Required in production** — `node scripts/hash-admin-password.cjs 'your-password'` |
 | `VISITOR_HASH_SALT` | Salt for visitor IP hashing (required in production) |
 | `NEXT_PUBLIC_SITE_URL` | Canonical/RSS base URL (also used for absolute `og:image` / Twitter card URLs) |
 | `BLOG_UPLOAD_QUOTA_MB` | Optional cap on total megabytes under `public/uploads/blog` (default `500`) |
