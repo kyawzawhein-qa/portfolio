@@ -32,7 +32,14 @@ export default defineConfig({
         "$2a$12$y/FEIXJj8oqQVLUxpfRI4eD/94GjA9jR4Q9kndT4s7KvkE4J5rave",
       VISITOR_HASH_SALT:
         process.env.VISITOR_HASH_SALT || "e2e-visitor-salt-at-least-32-characters-long-value",
-      NEXT_PUBLIC_SITE_URL: baseURL
+      ENGAGEMENT_HASH_SALT:
+        process.env.ENGAGEMENT_HASH_SALT || "e2e-engagement-salt-at-least-32-chars-long",
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY:
+        process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA",
+      TURNSTILE_SECRET_KEY:
+        process.env.TURNSTILE_SECRET_KEY || "1x0000000000000000000000000000000AA",
+      NEXT_PUBLIC_SITE_URL: baseURL,
+      CI: process.env.CI || "true"
     }
   }
 });
