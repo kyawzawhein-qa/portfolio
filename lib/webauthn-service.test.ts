@@ -9,7 +9,7 @@ vi.mock("@simplewebauthn/server", async () => {
       verified: true,
       registrationInfo: {
         credential: {
-          id: "mock-cred-id",
+          id: `mock-cred-${Date.now()}`,
           publicKey: new Uint8Array([1, 2, 3]),
           counter: 0,
           transports: ["internal"]
@@ -31,6 +31,7 @@ describe("webauthn verify helpers", () => {
   beforeEach(async () => {
     await prisma.adminPasskey.deleteMany();
     await prisma.adminWebAuthnChallenge.deleteMany();
+    await prisma.adminPasskeyLoginToken.deleteMany();
     process.env.WEBAUTHN_RP_ID = "localhost";
     process.env.WEBAUTHN_ORIGINS = "http://localhost:3000";
     process.env.NEXTAUTH_URL = "http://localhost:3000";
@@ -72,9 +73,10 @@ describe("webauthn verify helpers", () => {
     const { createWebAuthnChallengeRecord } = await import("@/lib/webauthn-challenge");
     const { verifyAuthentication } = await import("@/lib/webauthn-service");
 
+    const credentialId = `mock-cred-auth-${Date.now()}`;
     const passkey = await prisma.adminPasskey.create({
       data: {
-        credentialId: "mock-cred-id",
+        credentialId,
         publicKey: "AQID",
         counter: 0,
         deviceName: "Device"
@@ -96,7 +98,7 @@ describe("webauthn verify helpers", () => {
     const result = await verifyAuthentication(
       "bind",
       {
-        id: passkey.credentialId,
+        id: credentialId,
         response: { clientDataJSON }
       },
       "authentication"
