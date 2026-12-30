@@ -162,6 +162,14 @@ model UniqueVisitor {
   firstSeenAt DateTime @default(now())
 }
 
+/// Failed admin login attempts (hashed IP keys + global) for rate limiting across deploys.
+model AdminLoginThrottle {
+  key         String    @id
+  failures    Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
 model BlogPost {
   id            Int      @id @default(autoincrement())
   slug          String   @unique

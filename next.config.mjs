@@ -2,6 +2,9 @@ import { buildNextSecurityHeaderRoutes } from "./lib/security/next-headers.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    instrumentationHook: true
+  },
   headers: buildNextSecurityHeaderRoutes(),
   images: {
     remotePatterns: [
