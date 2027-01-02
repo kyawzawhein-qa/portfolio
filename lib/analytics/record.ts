@@ -3,7 +3,13 @@ import { authOptions } from "@/lib/auth";
 import { isLikelyBot } from "@/lib/bot-detect";
 import { getAnalyticsClientIp } from "@/lib/analytics/request-ip";
 import { prisma } from "@/lib/prisma";
-import { dailyVisitorHash, hashSessionKey, utcDayString } from "@/lib/analytics/hash";
+import {
+  dailyVisitorHash,
+  dailyVisitorHashFromUserAgent,
+  hashSessionKey,
+  utcDayString
+} from "@/lib/analytics/hash";
+import type { AnalyticsIpOptions } from "@/lib/analytics/request-ip";
 import { geoFromHeaders } from "@/lib/analytics/geo";
 import { parseUserAgent } from "@/lib/analytics/ua-parse";
 import { blogSlugFromPath, parseUtmFromUrl } from "@/lib/analytics/referrer";
@@ -20,7 +26,11 @@ export async function isAdminRequest(headers: Headers): Promise<boolean> {
   return session?.user?.role === "admin";
 }
 
-export async function recordPageview(headers: Headers, payload: ValidatedCollect): Promise<CollectResult> {
+export async function recordPageview(
+  headers: Headers,
+  payload: ValidatedCollect,
+  ipOptions: AnalyticsIpOptions = {}
+): Promise<CollectResult> {
   if (headersIndicateNoTrack(headers)) {
     return { ok: false, reason: "dnt" };
   }
@@ -39,18 +49,16 @@ export async function recordPageview(headers: Headers, payload: ValidatedCollect
     return { ok: false, reason: "missing_salt" };
   }
 
-  const ip = getAnalyticsClientIp(headers) ?? "";
-  if (!ip) {
-    return { ok: false, reason: "missing_ip" };
-  }
-
   const path = payload.path;
   if (path.startsWith("/admin") || path.startsWith("/api")) {
     return { ok: false, reason: "excluded_path" };
   }
 
   const day = utcDayString();
-  const visitorHash = dailyVisitorHash(ip, salt, day);
+  const ip = getAnalyticsClientIp(headers, ipOptions);
+  const visitorHash = ip
+    ? dailyVisitorHash(ip, salt, day)
+    : dailyVisitorHashFromUserAgent(uaRaw, salt, day);
   const sessionKey = hashSessionKey(payload.sessionKey, salt);
   const geo = geoFromHeaders(headers);
   const ua = parseUserAgent(uaRaw);

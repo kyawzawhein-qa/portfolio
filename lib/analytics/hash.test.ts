@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyVisitorHash, utcDayString } from "@/lib/analytics/hash";
+import { dailyVisitorHash, dailyVisitorHashFromUserAgent, utcDayString } from "@/lib/analytics/hash";
 
 describe("dailyVisitorHash", () => {
   it("rotates when the UTC day changes", () => {
@@ -16,5 +16,11 @@ describe("dailyVisitorHash", () => {
 
   it("utcDayString returns YYYY-MM-DD", () => {
     expect(utcDayString(new Date("2026-03-15T23:00:00.000Z"))).toBe("2026-03-15");
+  });
+
+  it("UA fallback hash does not include raw IP", () => {
+    const h = dailyVisitorHashFromUserAgent("Mozilla/5.0 test", "salt", "2026-06-01");
+    expect(h).toHaveLength(64);
+    expect(h).toBe(dailyVisitorHashFromUserAgent("Mozilla/5.0 test", "salt", "2026-06-01"));
   });
 });

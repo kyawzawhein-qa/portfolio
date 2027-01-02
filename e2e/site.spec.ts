@@ -4,6 +4,11 @@ const adminPass = process.env.ADMIN_PASSWORD || "changeme";
 
 test.describe("portfolio regression", () => {
   test("theme toggle applies light and dark contrast with persistence", async ({ page }) => {
+    await page.addInitScript(() => {
+      const style = document.createElement("style");
+      style.textContent = "*, *::before, *::after { transition: none !important; animation-duration: 0s !important; }";
+      document.documentElement.appendChild(style);
+    });
     await page.goto("/");
 
     const readThemeMetrics = () =>
@@ -90,9 +95,9 @@ test.describe("portfolio regression", () => {
 
     await page.reload();
     await expect.poll(async () => (await readThemeMetrics()).isDark).toBe(false);
+    await expect.poll(async () => (await readThemeMetrics()).bgLum).toBeGreaterThan(0.85);
     metrics = await readThemeMetrics();
     expect(metrics.theme).toBe("light");
-    expect(metrics.bgLum).toBeGreaterThan(0.85);
 
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect.poll(async () => (await readThemeMetrics()).isDark).toBe(true);
