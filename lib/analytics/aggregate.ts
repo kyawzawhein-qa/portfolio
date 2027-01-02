@@ -33,11 +33,58 @@ type GroupField =
   | "utmCampaign"
   | "postSlug";
 
+export const ANALYTICS_GROUP_BY_FIELDS: GroupField[] = [
+  "path",
+  "postSlug",
+  "referrer",
+  "country",
+  "region",
+  "city",
+  "deviceType",
+  "osName",
+  "browserName",
+  "language",
+  "utmSource",
+  "utmMedium",
+  "utmCampaign"
+];
+
+const NULLABLE_GROUP_FIELDS = new Set<GroupField>([
+  "postSlug",
+  "referrer",
+  "country",
+  "region",
+  "city",
+  "deviceType",
+  "osName",
+  "browserName",
+  "language",
+  "utmSource",
+  "utmMedium",
+  "utmCampaign"
+]);
+
+function groupByWhere(range: DateRange, field: GroupField) {
+  const where: { day: { gte: string; lte: string }; [key: string]: unknown } = {
+    day: { gte: range.from, lte: range.to }
+  };
+  if (NULLABLE_GROUP_FIELDS.has(field)) {
+    where[field] = { not: null };
+  }
+  return where;
+}
+
+export async function groupAnalyticsPageviewsByField(
+  range: DateRange,
+  field: GroupField
+): Promise<RowCount[]> {
+  return groupBy(range, field);
+}
+
 async function groupBy(range: DateRange, field: GroupField): Promise<RowCount[]> {
-  const dayWhere = { day: { gte: range.from, lte: range.to } };
   const rows = await prisma.analyticsPageview.groupBy({
     by: [field],
-    where: { ...dayWhere, [field]: { not: null } },
+    where: groupByWhere(range, field),
     _count: { _all: true }
   });
   return rows
@@ -179,9 +226,13 @@ async function rollupDay(day: string) {
   ];
 
   for (const { dimension, field } of dimensions) {
+    const rollupWhere: { day: string; [key: string]: unknown } = { day };
+    if (NULLABLE_GROUP_FIELDS.has(field)) {
+      rollupWhere[field] = { not: null };
+    }
     const rows = await prisma.analyticsPageview.groupBy({
       by: [field],
-      where: { day, [field]: { not: null } },
+      where: rollupWhere,
       _count: { _all: true }
     });
     for (const row of rows) {

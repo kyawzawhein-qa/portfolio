@@ -1,14 +1,19 @@
-import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 import { recordPageview } from "@/lib/analytics/record";
 import { parseCollectBody } from "@/lib/analytics/validate";
 import { rateLimitAnalytics } from "@/lib/analytics/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
-  const headerList = headers();
-  const limited = await rateLimitAnalytics(headerList);
+function peerAddressFromRequest(request: NextRequest): string | null {
+  const socket = (request as NextRequest & { socket?: { remoteAddress?: string } }).socket;
+  return socket?.remoteAddress ?? null;
+}
+
+export async function POST(request: NextRequest) {
+  const headerList = request.headers;
+  const ipOptions = { peerAddress: peerAddressFromRequest(request) };
+  const limited = await rateLimitAnalytics(headerList, ipOptions);
   if (!limited.ok) {
     return NextResponse.json(
       { ok: false, reason: "rate_limited" },
@@ -32,7 +37,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, reason: parsed.reason }, { status: 400 });
   }
 
-  const result = await recordPageview(headerList, parsed.data);
+  const result = await recordPageview(headerList, parsed.data, ipOptions);
 
   if (!result.ok) {
     return NextResponse.json({ ok: false, reason: result.reason });

@@ -14,6 +14,15 @@ export function dailyVisitorHash(ip: string, salt: string, day: string = utcDayS
   return hashVisitorIp(ip, `${salt}:${day}`);
 }
 
+/** When no IP is available (direct local client), still bucket visitors without storing IP. */
+export function dailyVisitorHashFromUserAgent(
+  userAgent: string,
+  salt: string,
+  day: string = utcDayString()
+): string {
+  return createHash("sha256").update(`ua:${userAgent}:${salt}:${day}`, "utf8").digest("hex");
+}
+
 export function hashSessionKey(sessionKey: string, salt: string): string {
   return createHash("sha256").update(`session:${sessionKey}:${salt}`, "utf8").digest("hex").slice(0, 32);
 }
